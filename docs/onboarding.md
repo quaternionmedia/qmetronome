@@ -166,14 +166,14 @@ unzip them, then:
 # macOS/Linux
 export ANDROID_HOME=~/android-sdk
 $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
-  "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+  "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 ```
 
 ```powershell
 # Windows PowerShell
 $env:ANDROID_HOME = "C:\android-sdk"
 & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" `
-  "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+  "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 ```
 
 ### 3. Clone and build
