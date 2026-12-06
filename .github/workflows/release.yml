@@ -127,7 +127,7 @@ jobs:
       - name: Every class the manifest names is in the Play bundle
         if: steps.signing.outputs.signed == 'true'
         run: |
-          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \n            app/build/outputs/bundle/release/app-release.aab
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/bundle/release/app-release.aab
 
       - name: Build the signed release APK, with the Glyph Matrix SDK
         if: steps.signing.outputs.signed == 'true'
@@ -140,7 +140,7 @@ jobs:
       - name: Every class the manifest names is in the release APK
         if: steps.signing.outputs.signed == 'true'
         run: |
-          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \n            app/build/outputs/apk/release/app-release.apk
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/apk/release/app-release.apk
 
       # Android signs a debug build with a key the runner generates, so two
       # debug APKs from two runs do not install over each other.

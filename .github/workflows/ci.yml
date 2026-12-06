@@ -43,7 +43,7 @@ jobs:
       # a device, when the system asks for it.
       - name: Every class the manifest names is in the debug APK
         run: |
-          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml \n            app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk
 
       # The bundle Google Play takes: built without the SDK, then read entry by entry.
       - name: Build the Play bundle without the Glyph Matrix SDK
@@ -60,7 +60,7 @@ jobs:
 
       - name: Every class the manifest names is in the Play bundle
         run: |
-          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \n            app/build/outputs/bundle/release/app-release.aab
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/bundle/release/app-release.aab
 
       - name: Refuse a Play bundle that carries the SDK
         run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
