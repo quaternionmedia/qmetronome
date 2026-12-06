@@ -33,8 +33,8 @@ Google Play manages your app's signing key by default, which is highly recommend
 
 Google Play requires a URL for your privacy policy.
 1.  Navigate to **Policy and programs > App content**.
-2.  Under **Privacy policy**, provide the link to the raw `PRIVACY.md` from the GitHub repository:
-    `https://raw.githubusercontent.com/quaternionmedia/qmetronome/main/PRIVACY.md`
+2.  Under **Privacy policy**, give the URL the app's own Settings footer opens:
+    `https://github.com/quaternionmedia/qmetronome/blob/main/PRIVACY.md`
 
 ## 5. Store Listing Assets
 

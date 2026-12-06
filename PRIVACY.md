@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 2026-07-06**
+**Last updated: 2026-12-06**
 
 qMetronome does not collect, store, transmit, or share any personal data,
 usage data, or analytics. There are no accounts, no sign-in, no ads, and no
@@ -32,11 +32,10 @@ not a network call the app makes on your behalf.
   metronome going in the background; nothing about the notification is sent
   anywhere. Declining this prompt does not disable the feature - the
   metronome keeps running either way, just without a visible notification.
-- **Battery optimization exemption** (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) -
-  also only requested if you turn on persistent playback, and also only a
-  nudge: Android shows its own system dialog, and declining it leaves
-  persistent playback working, just with standard (rather than the
-  strongest OEM-level) protection from being paused in the background.
+- **Battery optimization**: the app requests no exemption. With persistent
+  playback on, Settings → Playback offers a button that opens Android's own
+  battery-optimization list, where you may exempt qMetronome yourself; that
+  needs no permission and nothing is sent anywhere.
 - **Foreground service** (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) -
   what actually keeps the metronome's timing running in the background while
   persistent playback is on. Declared and used directly by the app for this
@@ -56,7 +55,8 @@ can be verified directly against what the app actually does.
 
 ## Contact
 
-Questions about this policy: open an issue at
+This policy is linked from the app itself, at the bottom of Settings.
+Questions about it: open an issue at
 [github.com/quaternionmedia/qmetronome/issues](https://github.com/quaternionmedia/qmetronome/issues).
 
 ## Changes
