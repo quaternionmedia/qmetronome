@@ -27,3 +27,9 @@
 -keep class * extends androidx.glance.appwidget.action.ActionCallback { *; }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
+
+# WorkManager, a Glance dependency, starts with the app and has Room create
+# its database by reflection, through the generated class's no-argument
+# constructor. Room's own rule keeps the class and not the constructor, and
+# without it a minified build stops at launch.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
