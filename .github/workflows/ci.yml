@@ -46,7 +46,8 @@ jobs:
       # this constructor by reflection; a minified build without it stops at
       # launch. seeds.txt lists what the keep rules matched.
       - name: The minified build keeps the constructor Room calls at launch
-        run: grep -xF "androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()" app/build/outputs/mapping/release/seeds.txt
+        run: |
+          grep -xF "androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()" app/build/outputs/mapping/release/seeds.txt
 
       - name: Refuse a Play bundle that carries the SDK
         run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
