@@ -217,7 +217,7 @@ Alpha builds appear as pre-releases; production builds appear as releases.
 | `SDK location not found` | No `local.properties` and no `ANDROID_HOME` | Create `local.properties` with `sdk.dir=` pointing to your SDK |
 | `error: no devices/emulators found` | Phone not recognized by ADB | Accept the "Allow USB debugging?" dialog on the phone; try `adb kill-server && adb start-server` |
 | `Glyph Toy button shows toast` | Not a Nothing Phone (3) or (4a) Pro | Expected — on other hardware the button tells you it's unsupported |
-| CI fails on import boundary | `com.nothing.ketchum` named outside `app/src/glyph/` | Move the code; the Glyph SDK stays isolated in `app/src/glyph/` only |
+| CI fails on import boundary | Nothing's namespace named outside `app/src/glyph/` | Move the code; the Glyph SDK stays isolated in `app/src/glyph/` only |
 | `Configuration cache problems` | Stale config cache after a build script change | `./gradlew --rerun-tasks` or delete `.gradle/configuration-cache` |
 
 ---

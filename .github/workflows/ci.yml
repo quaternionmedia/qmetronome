@@ -23,44 +23,20 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Glyph SDK import boundary
-        # com.nothing.ketchum (the closed, third-party Glyph Matrix SDK) stays under
-        # app/src/glyph/, the one source directory a build given -PwithoutGlyphSdk leaves out,
-        # per governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md.
-        run: |
-          offending=$(grep -rlE "com[./]nothing|NothingKey" app/src/main app/src/noglyph || true)
-          if [ -n "$offending" ]; then
-            echo "Nothing's namespace must only be named under app/src/glyph/ - found it in:"
-            echo "$offending"
-            exit 1
-          fi
+      - name: Nothing's namespace is named only under app/src/glyph
+        run: python3 scripts/check_build.py source
 
       - name: Build and test
         run: ./gradlew assembleDebug testDebugUnitTest --console=plain
 
-      # Android starts an activity, service or receiver by the name the manifest
-      # gives. A class the manifest names and the build left out fails only on
-      # a device, when the system asks for it.
-      - name: Every class the manifest names is in the debug APK
-        run: |
-          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk
+      # scripts/check_build.py says what each of these reads and why a build
+      # does not report it.
+      - name: Read the debug APK
+        run: python3 scripts/check_build.py archive --variant debug app/build/outputs/apk/debug/app-debug.apk
 
-      # The bundle Google Play takes: built without the SDK, then read entry by entry.
+      # The bundle Google Play takes.
       - name: Build the Play bundle without the Glyph Matrix SDK
         run: ./gradlew bundleRelease -PwithoutGlyphSdk --console=plain
 
-      # WorkManager starts with the app and creates these by reflection through
-      # their no-argument constructors: Room's database, without which a
-      # minified build stops at launch, and the input merger, without which no
-      # widget update runs. seeds.txt lists what the keep rules matched.
-      - name: The minified build keeps the constructors WorkManager calls by reflection
-        run: |
-          grep -xF "androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()" app/build/outputs/mapping/release/seeds.txt
-          grep -xF "androidx.work.OverwritingInputMerger: OverwritingInputMerger()" app/build/outputs/mapping/release/seeds.txt
-
-      - name: Every class the manifest names is in the Play bundle
-        run: |
-          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/bundle/release/app-release.aab
-
-      - name: Refuse a Play bundle that carries the SDK
-        run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
+      - name: Read the Play bundle
+        run: python3 scripts/check_build.py archive --variant release --without-glyph-sdk app/build/outputs/bundle/release/app-release.aab

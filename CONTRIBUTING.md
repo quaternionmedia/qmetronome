@@ -202,10 +202,11 @@ and the SDK's keep rule, and is the whole of what `-PwithoutGlyphSdk` leaves
 out. The rest of the app asks one object, `GlyphToy`: `app/src/glyph/` holds
 it for a build with the SDK and `app/src/noglyph/` for a build without.
 
-CI builds the Play bundle without the SDK, and two scripts read what was
-built: `scripts/check_no_glyph_sdk.py` refuses a bundle in which any entry
-names Nothing's namespace, and `scripts/check_manifest_classes.py` refuses a
-build that lacks a class its manifest names.
+`scripts/check_build.py` reads what a build does not report, and CI and
+`release.yml` run it: `source` holds the boundary above, and `archive` refuses
+a build that lacks a class its manifest names, a minified build that lost a
+constructor a library calls by reflection, and a Play bundle in which any
+entry names Nothing's namespace.
 
 ### Signing
 
