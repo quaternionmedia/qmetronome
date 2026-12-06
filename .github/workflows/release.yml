@@ -1,23 +1,33 @@
 name: Release
 
-# Fires when a version tag is pushed: git tag v1.2.3 && git push --tags
-# Produces a signed APK (sideload / GitHub Releases) and a signed AAB (Play Store),
-# then creates a GitHub Release with both attached and auto-generated release notes.
+# Fires on every pushed v* tag and turns it into a GitHub Release.
 #
-# Required repo secrets (Settings → Secrets and variables → Actions):
-#   KEYSTORE_BASE64    — base64 encoding of the upload .jks file
-#                        (run: base64 -w 0 qmetronome-upload-key.jks)
-#   KEYSTORE_PASSWORD  — keystore/store password
-#   KEY_ALIAS          — key alias (default: qmetronome-upload, from generate-release-key.bat)
-#   KEY_PASSWORD       — key password
+#   v0.MINOR.PATCH  an alpha: a pre-release, and the bundle Google Play's
+#                   testing tracks take
+#   v1.0.0 and on   a release
+#
+# The tag must be vMAJOR.MINOR.PATCH with MINOR and PATCH below 100, because
+# versionCode is MAJOR*10000 + MINOR*100 + PATCH and Play refuses a versionCode
+# that does not increase. The job checks the form itself, so the trigger
+# matches every v* tag and a misnamed tag fails here, visibly, rather than
+# matching no workflow. tag-claims.yml checks the tag's annotation.
+#
+# Signing uses the upload key, from four repository secrets (Settings ->
+# Secrets and variables -> Actions):
+#   KEYSTORE_BASE64    base64 of the upload .jks file (base64 -w 0 qmetronome-upload-key.jks)
+#   KEYSTORE_PASSWORD  keystore password
+#   KEY_ALIAS          key alias (qmetronome-upload, from scripts/generate-release-key.bat)
+#   KEY_PASSWORD       key password
+# With them, every tag gets a signed APK and the AAB Play takes. Without them
+# an alpha gets a debug APK and no bundle, and a release fails.
 
 on:
   push:
     tags:
-      - 'v[1-9][0-9]*.[0-9]+.[0-9]+'
+      - 'v*'
 
 permissions:
-  contents: write   # needed to create the GitHub Release and upload assets
+  contents: write   # creates the GitHub Release and uploads its assets
 
 jobs:
   release:
@@ -36,41 +46,53 @@ jobs:
           java-version: '21'
 
       # ── Version ──────────────────────────────────────────────────────────
-      # Derive versionName and versionCode from the tag (e.g. v1.2.3 → 10203).
-      # versionCode uses major×10000 + minor×100 + patch, which keeps it strictly
-      # increasing as long as no component exceeds 99 — plenty of headroom.
-      - name: Extract version from tag
+      - name: Read the version from the tag
         id: version
         run: |
           TAG="${GITHUB_REF_NAME}"
-          NAME="${TAG#v}"
-          MAJOR=$(echo "$NAME" | cut -d. -f1)
-          MINOR=$(echo "$NAME" | cut -d. -f2)
-          PATCH=$(echo "$NAME" | cut -d. -f3)
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
+            echo "::error::$TAG is not vMAJOR.MINOR.PATCH with MINOR and PATCH below 100."
+            exit 1
+          fi
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[3]}"
           CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
-          echo "name=$NAME"   >> "$GITHUB_OUTPUT"
-          echo "code=$CODE"   >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG"     >> "$GITHUB_OUTPUT"
+          if [ "$MAJOR" = 0 ]; then PRERELEASE=true; else PRERELEASE=false; fi
+          echo "name=${TAG#v}"           >> "$GITHUB_OUTPUT"
+          echo "code=$CODE"              >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG"                >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE"  >> "$GITHUB_OUTPUT"
 
       # ── Signing ──────────────────────────────────────────────────────────
-      # Decode the base64 keystore and write keystore.properties so the existing
-      # build.gradle.kts signing config picks it up without modification.
-      # Secrets are passed via env, never interpolated directly in YAML strings.
+      # Writes keystore.properties, which app/build.gradle.kts reads. Secrets
+      # reach the script through env, never interpolated into it.
       - name: Write signing credentials
+        id: signing
         env:
           KEYSTORE_BASE64:   ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS:         ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD:      ${{ secrets.KEY_PASSWORD }}
+          PRERELEASE:        ${{ steps.version.outputs.prerelease }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "$PRERELEASE" = true ]; then
+              echo "::warning::No upload key in the repository secrets: this alpha gets a debug APK and no Play bundle."
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::KEYSTORE_BASE64 is empty or unset, and a release needs a signed build. The header of .github/workflows/release.yml names the four secrets."
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 --decode > qmetronome-upload-key.jks
           if [ ! -s qmetronome-upload-key.jks ]; then
-            echo "ERROR: KEYSTORE_BASE64 secret is empty or unset — cannot produce a signed build."
-            echo "See .github/workflows/release.yml for the required secrets."
+            echo "::error::KEYSTORE_BASE64 decodes to nothing."
             exit 1
           fi
           printf 'storeFile=../qmetronome-upload-key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       # ── Glyph SDK isolation (same check as CI) ────────────────────────────
       - name: Glyph SDK import boundary
@@ -87,40 +109,43 @@ jobs:
         run: ./gradlew testDebugUnitTest --console=plain
 
       # ── Build ─────────────────────────────────────────────────────────────
-      # Both tasks read versionCode/versionName from -P flags; signing config
-      # is satisfied by the keystore.properties written above.
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
+        if: steps.signing.outputs.signed == 'true'
         run: |
-          ./gradlew assembleRelease \
+          ./gradlew assembleRelease bundleRelease \
             -PversionCode=${{ steps.version.outputs.code }} \
             -PversionName=${{ steps.version.outputs.name }} \
             --console=plain
 
-      - name: Build signed release AAB
+      # Android signs a debug build with a key the runner generates, so two
+      # debug APKs from two runs do not install over each other.
+      - name: Build debug APK
+        if: steps.signing.outputs.signed != 'true'
         run: |
-          ./gradlew bundleRelease \
+          ./gradlew assembleDebug \
             -PversionCode=${{ steps.version.outputs.code }} \
             -PversionName=${{ steps.version.outputs.name }} \
             --console=plain
 
       # ── Changelog ────────────────────────────────────────────────────────
-      # Regenerated from tag history (including this one, already pushed) and
-      # attached as a release asset - not committed back to the repo (see
-      # scripts/generate-changelog.sh's own kdoc-equivalent comment for why
-      # that's left a manual step, same precedent as ADR numbering).
+      # Regenerated from tag history, this tag included, and attached as a
+      # release asset rather than committed (scripts/generate-changelog.sh).
       - name: Regenerate CHANGELOG.md
         run: bash scripts/generate-changelog.sh
 
       # ── GitHub Release ────────────────────────────────────────────────────
-      # generate_release_notes pulls commit messages since the previous tag;
-      # edit the release on GitHub afterwards if you want a hand-written summary.
+      # Only the assets this run built exist; the action skips the others.
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: qMetronome ${{ steps.version.outputs.name }}
+          name: qMetronome ${{ steps.version.outputs.name }}${{ steps.version.outputs.prerelease == 'true' && ' (alpha)' || '' }}
           tag_name: ${{ steps.version.outputs.tag }}
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           generate_release_notes: true
+          body: |
+            `app-release.aab` is the bundle Google Play takes. `app-release.apk` is the same build signed with the upload key, for installing directly; Play delivers its own copy signed with the app signing key, so the two do not install over each other. A build made without the upload key carries `app-debug.apk` instead.
           files: |
-            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/debug/app-debug.apk
             CHANGELOG.md

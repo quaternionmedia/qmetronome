@@ -11,7 +11,7 @@ plugins {
 }
 
 /** Fallback versionName for local/debug builds, so the in-app version footer (Settings -> the
- * very bottom) shows something real instead of a hardcoded placeholder - only `alpha-release.yml`
+ * very bottom) shows something real instead of a hardcoded placeholder - only `release.yml`
  * builds from a tag actually pass `-PversionName`. `git describe` against the last reachable tag
  * (e.g. "v0.0.23-6-geb34487-dirty" six commits past v0.0.23, with uncommitted changes) is far more
  * useful for telling one dev build apart from another than a static "1.0" ever was.

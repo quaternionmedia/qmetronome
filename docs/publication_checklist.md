@@ -7,14 +7,15 @@ doc is repo/code readiness; for the separate question of actually submitting to
 Google Play and Nothing's distribution channel, see
 [`app-store-checklist.md`](app-store-checklist.md).
 
-There are two release tracks with different bars:
+There are two release tracks with different bars, and one workflow,
+`release.yml`, builds both (`CONTRIBUTING.md` → Cutting a release):
 
-- **Alpha (`v0.x.x`)**: debug APK, no signing secrets, sideload-only. The
-  `alpha-release.yml` workflow handles it automatically — `git tag v0.0.1 && git push --tags`
-  is the entire process. Good for developer testing without any Google Play account.
-- **Production (`v1.x.x`)**: signed APK + AAB, requires four signing secrets
-  configured in GitHub. The `release.yml` workflow handles it. Needed for Play
-  Store; the final manual verification items below apply here.
+- **Alpha (`v0.MINOR.PATCH`)**: a GitHub pre-release carrying the signed AAB
+  that Google Play's testing tracks take, and a signed APK for installing
+  directly. Without the upload key in the repository secrets it carries a
+  debug APK and no bundle.
+- **Release (`v1.0.0` and later)**: the same assets, and the signing secrets
+  are required. The final manual verification items below apply here.
 
 ## Technical Polish
 

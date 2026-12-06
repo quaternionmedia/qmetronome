@@ -96,10 +96,13 @@ worth establishing first rather than assuming.
       credentials from a local (non-committed) `keystore.properties` file.
       Use `scripts/generate-release-key.bat` to create your upload key.
 - [ ] **Android App Bundle, not APK** - Play requires `.aab` for new apps.
-      `./gradlew bundleRelease` once signing is configured; no other config
-      change needed.
-- [x] `versionCode`/`versionName` (1 / "1.0") are sane defaults for a first
-      release.
+      `release.yml` builds `app-release.aab` for every `v*` tag once the four
+      upload-key secrets are in the repository; generating the key and adding
+      the secrets is the open part.
+- [x] **`versionCode`/`versionName` come from the tag**: `release.yml` passes
+      `vMAJOR.MINOR.PATCH` as the versionName and MAJOR×10000 + MINOR×100 +
+      PATCH as the versionCode, which increases with every later tag as Play
+      requires.
 - [x] **R8/optimization is enabled** for release builds (`isMinifyEnabled = true`, `isShrinkResources = true`).
 
 ### Permissions & API level
