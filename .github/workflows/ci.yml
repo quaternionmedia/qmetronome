@@ -24,16 +24,23 @@ jobs:
           java-version: '21'
 
       - name: Glyph SDK import boundary
-        # com.nothing.ketchum (the closed, third-party Glyph Matrix SDK) must stay confined to
-        # glyph/, per governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md. This is the
-        # enforcement side of that ADR's isolation claim - not just an assertion in a doc.
+        # com.nothing.ketchum (the closed, third-party Glyph Matrix SDK) stays under
+        # app/src/glyph/, the one source directory a build given -PwithoutGlyphSdk leaves out,
+        # per governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md.
         run: |
-          offending=$(grep -rl "import com\.nothing\.ketchum" app/src/main/java --include="*.kt" | grep -v "/glyph/" || true)
+          offending=$(grep -rl "com\.nothing\.ketchum" app/src --include="*.kt" | grep -v "^app/src/glyph/" || true)
           if [ -n "$offending" ]; then
-            echo "com.nothing.ketchum must only be imported under app/src/main/java/.../glyph/ - found it in:"
+            echo "com.nothing.ketchum must only be named under app/src/glyph/ - found it in:"
             echo "$offending"
             exit 1
           fi
 
       - name: Build and test
         run: ./gradlew assembleDebug testDebugUnitTest --console=plain
+
+      # The bundle Google Play takes: built without the SDK, then read entry by entry.
+      - name: Build the Play bundle without the Glyph Matrix SDK
+        run: ./gradlew bundleRelease -PwithoutGlyphSdk --console=plain
+
+      - name: Refuse a Play bundle that carries the SDK
+        run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab

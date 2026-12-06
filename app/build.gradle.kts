@@ -37,6 +37,11 @@ fun gitCommitCount(): Int = runCatching {
     }.standardOutput.asText.get().trim().toIntOrNull()
 }.getOrNull() ?: 1
 
+/** `-PwithoutGlyphSdk` builds the app without Nothing's Glyph Matrix SDK: no SDK binary, no
+ * Glyph Toy service, and none of the manifest entries that name the SDK. Everything the SDK
+ * needs lives under `src/glyph/`, which only a build with the SDK compiles and merges. */
+val withGlyphSdk = !project.hasProperty("withoutGlyphSdk")
+
 android {
     namespace = "media.quaternion.qmetronome"
     compileSdk = 36
@@ -61,6 +66,8 @@ android {
         versionName = project.findProperty("versionName")?.toString() ?: gitVersionName()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("boolean", "GLYPH_SDK", withGlyphSdk.toString())
     }
 
     signingConfigs {
@@ -88,12 +95,21 @@ android {
             }
         }
     }
+    if (withGlyphSdk) {
+        sourceSets {
+            getByName("main").java.srcDir("src/glyph/java")
+            // A build type's manifest is merged over main's, so the same file is given to both.
+            getByName("debug").manifest.srcFile("src/glyph/AndroidManifest.xml")
+            getByName("release").manifest.srcFile("src/glyph/AndroidManifest.xml")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests {
@@ -106,7 +122,7 @@ android {
 // End User License Agreement in the vendor's Developer Kit. It is not kept in this repository: the
 // build takes it from the Developer Kit at a pinned commit, into the ignored `app/libs/`, and
 // refuses any file whose SHA-256 is not the one written here. A checkout with the file already in
-// place builds without the network.
+// place builds without the network. A build given -PwithoutGlyphSdk neither fetches nor reads it.
 val glyphSdkFile = layout.projectDirectory.file("libs/glyph-matrix-sdk-2.0.aar").asFile
 val glyphSdkUrl = "https://raw.githubusercontent.com/Nothing-Developer-Programme/" +
     "GlyphMatrix-Developer-Kit/999b1143a6bff0dd79db11d21b92c15c56a346b1/glyph-matrix-sdk-2.0.aar"
@@ -115,31 +131,33 @@ val glyphSdkSha256 = "be00ee9cd7115f6b11984c6e31fe98e298fb726940d1555063610685ef
 fun sha256Of(file: File): String =
     MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
 
-if (!glyphSdkFile.exists()) {
-    check(!gradle.startParameter.isOffline) {
-        "${glyphSdkFile.name} is absent and Gradle is offline. Run one build online, or put the " +
-            "file from $glyphSdkUrl at $glyphSdkFile."
+if (withGlyphSdk) {
+    if (!glyphSdkFile.exists()) {
+        check(!gradle.startParameter.isOffline) {
+            "${glyphSdkFile.name} is absent and Gradle is offline. Run one build online, or put the " +
+                "file from $glyphSdkUrl at $glyphSdkFile."
+        }
+        glyphSdkFile.parentFile.mkdirs()
+        val partial = File(glyphSdkFile.path + ".part")
+        val connection = URI(glyphSdkUrl).toURL().openConnection().apply {
+            connectTimeout = 30_000
+            readTimeout = 60_000
+        }
+        connection.getInputStream().use { input -> partial.outputStream().use { input.copyTo(it) } }
+        val fetched = sha256Of(partial)
+        if (fetched != glyphSdkSha256) {
+            partial.delete()
+            error("The Glyph Matrix SDK fetched from $glyphSdkUrl has SHA-256 $fetched, not $glyphSdkSha256.")
+        }
+        check(partial.renameTo(glyphSdkFile)) { "Could not move ${partial.name} to ${glyphSdkFile.name}." }
     }
-    glyphSdkFile.parentFile.mkdirs()
-    val partial = File(glyphSdkFile.path + ".part")
-    val connection = URI(glyphSdkUrl).toURL().openConnection().apply {
-        connectTimeout = 30_000
-        readTimeout = 60_000
+    check(sha256Of(glyphSdkFile) == glyphSdkSha256) {
+        "$glyphSdkFile has SHA-256 ${sha256Of(glyphSdkFile)}, not $glyphSdkSha256. Delete it and build again."
     }
-    connection.getInputStream().use { input -> partial.outputStream().use { input.copyTo(it) } }
-    val fetched = sha256Of(partial)
-    if (fetched != glyphSdkSha256) {
-        partial.delete()
-        error("The Glyph Matrix SDK fetched from $glyphSdkUrl has SHA-256 $fetched, not $glyphSdkSha256.")
-    }
-    check(partial.renameTo(glyphSdkFile)) { "Could not move ${partial.name} to ${glyphSdkFile.name}." }
-}
-check(sha256Of(glyphSdkFile) == glyphSdkSha256) {
-    "$glyphSdkFile has SHA-256 ${sha256Of(glyphSdkFile)}, not $glyphSdkSha256. Delete it and build again."
 }
 
 dependencies {
-    implementation(files(glyphSdkFile))
+    if (withGlyphSdk) implementation(files(glyphSdkFile))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
