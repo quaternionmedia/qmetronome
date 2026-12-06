@@ -42,12 +42,14 @@ jobs:
       - name: Build the Play bundle without the Glyph Matrix SDK
         run: ./gradlew bundleRelease -PwithoutGlyphSdk --console=plain
 
-      # WorkManager starts with the app and has Room build its database through
-      # this constructor by reflection; a minified build without it stops at
-      # launch. seeds.txt lists what the keep rules matched.
-      - name: The minified build keeps the constructor Room calls at launch
+      # WorkManager starts with the app and creates these by reflection through
+      # their no-argument constructors: Room's database, without which a
+      # minified build stops at launch, and the input merger, without which no
+      # widget update runs. seeds.txt lists what the keep rules matched.
+      - name: The minified build keeps the constructors WorkManager calls by reflection
         run: |
           grep -xF "androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()" app/build/outputs/mapping/release/seeds.txt
+          grep -xF "androidx.work.OverwritingInputMerger: OverwritingInputMerger()" app/build/outputs/mapping/release/seeds.txt
 
       - name: Refuse a Play bundle that carries the SDK
         run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab

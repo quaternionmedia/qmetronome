@@ -33,3 +33,9 @@
 # constructor. Room's own rule keeps the class and not the constructor, and
 # without it a minified build stops at launch.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# WorkManager creates an input merger for each piece of work the same way,
+# and the widget's updates are such work. Its own rule keeps the class and
+# not the constructor, and without it no widget update runs in a minified
+# build.
+-keep class * extends androidx.work.InputMerger { <init>(); }
