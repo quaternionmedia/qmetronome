@@ -27,6 +27,7 @@ path = [
   "PRIVACY.md",
   "docs/**",
   "readme/**",
+  "perspectives/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "Copyright (c) 2026 Quaternion Media"

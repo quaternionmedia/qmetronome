@@ -4,7 +4,7 @@
 so the longer-term direction was written down for deliberate future batching instead of being
 forgotten or accidentally boxed out by today's single-track/single-clock design. Written alongside
 the v0.0.25/v0.0.26-era fix for a real audio-timing bug at high tempo, later followed by a full
-sample-clocked streaming rewrite of the audio path itself (see `docs/publication_checklist.md`'s
+sample-clocked streaming rewrite of the audio path itself (see `perspectives/2026-12-06-what-the-publication-checklist-recorded.md`'s
 Technical Polish section, `engine/StreamingClickEngine.kt`, and
 `MetronomeEngine.startAudioScheduling()`'s kdoc) - that work was a prerequisite for #3, not a step
 toward it, and remains one for #1/#2. #3 shipped as `midi/MidiActionSender` - see

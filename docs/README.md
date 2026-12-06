@@ -101,19 +101,12 @@ in this repo. The branch's ancestry is the pin; see
 
 ## Release readiness
 
-- **[`publication_checklist.md`](publication_checklist.md)** — repo/code
-  readiness: what's done, what's deliberately deferred (and why), and what
-  genuinely needs a human (final on-device sign-off) before this ships.
-- **[`app-store-checklist.md`](app-store-checklist.md)** — the separate
-  question of actually publishing it: Google Play listing/signing
-  requirements, and an honest accounting of what's confirmed vs. genuinely
-  unverified about Nothing's distribution channel (there is no separate
-  Nothing app store and no separate submission process). See [`../PRIVACY.md`](../PRIVACY.md), drafted
-  because Play Console requires a privacy policy URL for every app
-  regardless of data collected.
-- **[`google-play-setup.md`](google-play-setup.md)** — the Play Console
-  account/app-creation steps `app-store-checklist.md`'s listing requirements
-  assume are already done.
+- **[`publication_checklist.md`](publication_checklist.md)** — what is still
+  open on the repository's side, most of it checks that need a device.
+- **[`app-store-checklist.md`](app-store-checklist.md)** — publishing it:
+  Google Play's listing, signing and review requirements, the Play Console
+  steps in order, and what Nothing's side needs. [`../PRIVACY.md`](../PRIVACY.md)
+  is the privacy policy Play Console asks every app for.
 
 ## How `governance/qm/adr/` fits in
 

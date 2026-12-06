@@ -14,7 +14,7 @@
          visible notification. No battery-optimization exemption is requested: Play allows the
          direct request only for the use cases Android's Doze guidance lists, and a metronome is
          not one; Settings -> Playback opens the system's own battery-optimization list instead.
-         See docs/publication_checklist.md and PersistentPlaybackService. -->
+         See PersistentPlaybackService. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
