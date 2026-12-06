@@ -12,14 +12,15 @@
 
     <!-- Persistent playback (Settings -> Playback, opt-in, off by default): a foreground service
          that keeps the metronome running through backgrounding/screen-lock/Glyph Toy unbind
-         instead of implicitly stopping. POST_NOTIFICATIONS and the battery-optimization exemption
-         are both requested opportunistically, never required - the service still runs at
-         foreground priority without them, just without a visible notification / the strongest
-         OEM-level exemption. See docs/publication_checklist.md and PersistentPlaybackService. -->
+         instead of implicitly stopping. POST_NOTIFICATIONS is requested opportunistically, never
+         required - the service still runs at foreground priority without it, just without a
+         visible notification. No battery-optimization exemption is requested: Play allows the
+         direct request only for the use cases Android's Doze guidance lists, and a metronome is
+         not one; Settings -> Playback opens the system's own battery-optimization list instead.
+         See docs/publication_checklist.md and PersistentPlaybackService. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".QMetronomeApp"
@@ -95,7 +96,7 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FOREGROUND_SERVICE_TYPE"
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps precise metronome timing/click running while backgrounded or screen-locked, the same standing use as dedicated metronome/tuner/timer apps" />
         </service>
 

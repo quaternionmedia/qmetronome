@@ -39,7 +39,7 @@ fun gitCommitCount(): Int = runCatching {
 
 android {
     namespace = "media.quaternion.qmetronome"
-    compileSdk = 35
+    compileSdk = 36
 
     val keystorePropertiesFile = rootProject.file("keystore.properties")
     val keystoreProperties = Properties()
@@ -52,7 +52,7 @@ android {
     defaultConfig {
         applicationId = "media.quaternion.qmetronome"
         minSdk = 33
-        targetSdk = 35
+        targetSdk = 36
         // When building a release from CI the tag-derived values are injected via -PversionCode
         // and -PversionName; local and debug builds fall back to git-derived values (see
         // gitVersionName()/gitCommitCount() above) so the in-app version footer is still

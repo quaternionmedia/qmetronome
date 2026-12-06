@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import media.quaternion.qmetronome.engine.BeatPhase
 import media.quaternion.qmetronome.engine.ClickSound
@@ -621,8 +622,13 @@ fun SettingsSheet(onDismiss: () -> Unit, onActivateToy: () -> Unit) {
     }
 }
 
+/** The privacy policy the store listing names. Google Play's User Data policy requires every app
+ * to link its privacy policy from inside the app as well as from the listing. */
+internal const val PRIVACY_POLICY_URL = "https://github.com/quaternionmedia/qmetronome/blob/main/PRIVACY.md"
+
 /** The very last thing in Settings - just enough to tell support/bug-report context apart
- * (which build a screenshot or log came from) without turning this into a real "About" screen. */
+ * (which build a screenshot or log came from) without turning this into a real "About" screen,
+ * and the in-app link to the privacy policy. */
 @Composable
 private fun AppVersionFooter() {
     val context = LocalContext.current
@@ -640,6 +646,19 @@ private fun AppVersionFooter() {
         color = MaterialTheme.colorScheme.secondary,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
+    )
+    Text(
+        text = "Privacy policy",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.secondary,
+        textDecoration = TextDecoration.Underline,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+            }
+            .padding(vertical = 8.dp),
     )
 }
 
@@ -1028,11 +1047,12 @@ private fun ClickSoundControls(sound: ClickSound, spec: ClickSpec) {
 // ── Persistent playback ─────────────────────────────────────────────────────
 
 /**
- * Opt-in, off by default. Neither permission nudged below is required for this to do something
- * useful: declining the notification permission just means the foreground service runs silently
- * (Android still grants foreground scheduling priority regardless); declining the battery
- * exemption just means standard foreground-service protection instead of the strongest OEM-level
- * exemption. Never gate the feature on either being granted.
+ * Opt-in, off by default. The notification permission nudged below is not required for this to do
+ * something useful: declining it just means the foreground service runs silently (Android still
+ * grants foreground scheduling priority regardless). The app requests no battery-optimization
+ * exemption of its own: Play allows the direct request only for the use cases Android's Doze
+ * guidance lists, so the button below opens the system's own battery-optimization list, where
+ * the user may exempt the app themselves. Never gate the feature on either.
  */
 @Composable
 private fun PersistentPlaybackSection(persistentModeEnabled: Boolean) {
@@ -1047,10 +1067,6 @@ private fun PersistentPlaybackSection(persistentModeEnabled: Boolean) {
     fun enablePersistentMode() {
         MetronomeEngine.setPersistentModeEnabled(true)
         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        val powerManager = context.getSystemService(PowerManager::class.java)
-        if (powerManager?.isIgnoringBatteryOptimizations(context.packageName) == false) {
-            requestBatteryExemption(context)
-        }
     }
 
     CollapsibleSection(
@@ -1075,9 +1091,10 @@ private fun PersistentPlaybackSection(persistentModeEnabled: Boolean) {
         Text(
             text = "When on, a quiet background notification keeps the metronome running - only " +
                 "an explicit stop (here, the widget, or double-tapping the preview) stops it, not " +
-                "unlocking the phone or switching Glyph Toys. Two prompts may appear when you turn " +
-                "this on (a notification permission, a battery-optimization exemption) - both are " +
-                "optional extras, not requirements; declining either still leaves this working.",
+                "unlocking the phone or switching Glyph Toys. A notification permission prompt may " +
+                "appear when you turn this on - it is optional; declining it still leaves this " +
+                "working. On phones that pause background apps aggressively, exempting qMetronome " +
+                "in the system's battery-optimization list gives the strongest protection.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -1085,20 +1102,18 @@ private fun PersistentPlaybackSection(persistentModeEnabled: Boolean) {
             val powerManager = context.getSystemService(PowerManager::class.java)
             val exempted = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
             if (!exempted) {
-                OutlinedButton(onClick = { requestBatteryExemption(context) }) {
-                    Text("Request battery exemption")
+                OutlinedButton(onClick = { openBatteryOptimizationSettings(context) }) {
+                    Text("Battery optimization settings")
                 }
             }
         }
     }
 }
 
-private fun requestBatteryExemption(context: Context) {
-    val intent = Intent(
-        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-        Uri.parse("package:${context.packageName}"),
-    )
-    context.startActivity(intent)
+/** The system's own list of apps and their battery-optimization state. Opening it needs no
+ * permission, unlike [Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS]. */
+private fun openBatteryOptimizationSettings(context: Context) {
+    context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 }
 
 // ── Visual timing offset ───────────────────────────────────────────────────
