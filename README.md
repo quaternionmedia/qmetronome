@@ -6,6 +6,10 @@ changes, MIDI clock sync, and a home screen widget - no special hardware require
 Nothing Phone (3) or Phone (4a) Pro, it additionally lights up the physical Glyph Matrix as a
 second, glanceable display, via the [Glyph Matrix Developer Kit](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit).
 
+qMetronome is free and open source under the
+[GNU Affero General Public License, version 3 or later](readme/license.md): anything built
+from it stays open under the same terms.
+
 <p align="center">
   <img src="docs/images/generated/videos/app-running.gif" width="260" alt="qMetronome running the default visualizer at the default tempo">
 </p>
