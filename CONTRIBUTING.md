@@ -194,16 +194,18 @@ shadows don't cover device I/O). Those paths have manual test plans in
 
 ### Glyph SDK isolation
 
-The import boundary check in CI enforces that `com.nothing.ketchum.*` is only
-named under `app/src/glyph/`. Keep it that way — see
+The boundary check in CI enforces that Nothing's namespace is named only
+under `app/src/glyph/`. Keep it that way; see
 [`governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md`](governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md)
-for why. That directory and its `AndroidManifest.xml` are the whole of what
-`-PwithoutGlyphSdk` leaves out, and `BuildConfig.GLYPH_SDK` tells the rest of
-the app which build it is in. CI builds the Play bundle that way and
-`scripts/check_no_glyph_sdk.py` refuses it if any entry names the SDK.
-`scripts/check_manifest_classes.py` refuses a build that lacks a class its
-manifest names, which is how a Toy service left out of the build with the SDK
-is caught.
+for why. That directory holds the Toy services, their manifest, their strings
+and the SDK's keep rule, and is the whole of what `-PwithoutGlyphSdk` leaves
+out. The rest of the app asks one object, `GlyphToy`: `app/src/glyph/` holds
+it for a build with the SDK and `app/src/noglyph/` for a build without.
+
+CI builds the Play bundle without the SDK, and two scripts read what was
+built: `scripts/check_no_glyph_sdk.py` refuses a bundle in which any entry
+names Nothing's namespace, and `scripts/check_manifest_classes.py` refuses a
+build that lacks a class its manifest names.
 
 ### Signing
 

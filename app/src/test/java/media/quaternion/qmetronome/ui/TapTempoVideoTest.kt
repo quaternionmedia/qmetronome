@@ -49,7 +49,7 @@ class TapTempoVideoTest {
         MetronomeEngine.setBpm(200f)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val bpmNumber = composeTestRule.onNodeWithTag("bpm_number")

@@ -49,7 +49,7 @@ class LayoutToggleScreenshotTest {
     @Test
     fun `toggling compact landscape layout`() {
         MetronomeEngine.setCompactLandscape(false)
-        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}) }
         expandSection("section_header_Layout")
         // "Layout" sits well down Settings' scrollable list - without scrolling first, the
         // capture below would just show whatever's at the (unrelated) top of the list instead.
@@ -67,7 +67,7 @@ class LayoutToggleScreenshotTest {
     @Test
     fun `toggling symbol-only controls`() {
         MetronomeEngine.setSymbolicControlsEnabled(false)
-        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}) }
         expandSection("section_header_Layout")
         composeTestRule.onNodeWithTag("symbol_only_controls_switch").performScrollTo()
 
@@ -81,7 +81,7 @@ class LayoutToggleScreenshotTest {
     @Test
     fun `toggling unit symbols`() {
         MetronomeEngine.setUnitSymbolsEnabled(true)
-        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+        composeTestRule.setThemedContent { SettingsSheet(onDismiss = {}) }
         expandSection("section_header_Layout")
         composeTestRule.onNodeWithTag("unit_symbols_switch").performScrollTo()
 

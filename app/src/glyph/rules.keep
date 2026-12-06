@@ -1,0 +1,4 @@
+# The Glyph Matrix SDK (com.nothing.ketchum.*) is a closed third-party AAR -
+# keep it whole rather than risk obfuscating something the vendor's binary
+# expects to find by name.
+-keep class com.nothing.ketchum.** { *; }

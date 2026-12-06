@@ -24,7 +24,7 @@ worth establishing first rather than assuming.
       Toy service only registers if `Common.is23112()`/`is25111p()` match
       (`GlyphMatrixToyService.registerDevice()`), logging a warning and
       doing nothing further otherwise. The "Activate as Glyph Toy" button
-      (`MainActivity.openGlyphToysManager()`) deep-links to a Nothing-only
+      (`GlyphToy.openManager()`) deep-links to a Nothing-only
       system activity and catches `ActivityNotFoundException` with a toast
       if it doesn't exist. Neither path crashes or blocks the rest of the
       app on non-Nothing hardware.

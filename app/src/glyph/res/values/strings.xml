@@ -1,0 +1,4 @@
+<resources>
+    <string name="toy_name">qMetronome</string>
+    <string name="toy_summary">Tempo and beat visualizer for live musicians</string>
+</resources>

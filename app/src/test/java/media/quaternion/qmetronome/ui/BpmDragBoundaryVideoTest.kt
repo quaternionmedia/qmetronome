@@ -48,7 +48,7 @@ class BpmDragBoundaryVideoTest {
         MetronomeEngine.setBpm(3f)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val bpmNumber = composeTestRule.onNodeWithTag("bpm_number")

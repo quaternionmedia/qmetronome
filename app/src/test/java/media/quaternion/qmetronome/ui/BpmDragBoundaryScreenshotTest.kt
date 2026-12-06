@@ -48,7 +48,7 @@ class BpmDragBoundaryScreenshotTest {
         MetronomeEngine.setBpm(3f)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
 
         composeTestRule.onScreenshotRoot().captureRoboImage(screenshotPath("bpm-drag-scrub-boundary"))

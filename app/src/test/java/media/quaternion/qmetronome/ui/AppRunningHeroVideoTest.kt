@@ -54,7 +54,7 @@ class AppRunningHeroVideoTest {
     fun `record the default visualizer running at the default tempo`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
 
         composeTestRule.onScreenshotRoot().recordRoboVideo(

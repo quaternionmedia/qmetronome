@@ -47,7 +47,7 @@ class PhraseQueueModeCyclingVideoTest {
     fun `record tapping the phrase mode icon through Loop, Once, Manual`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
         // A second phrase must exist first - the phrase-management strip (and its mode icon) doesn't
         // exist at all with just one. Not part of the recorded video itself, same as how

@@ -90,7 +90,7 @@ import kotlin.math.sqrt
  * which stays the visual focal point even in a dark room.
  */
 @Composable
-fun MainScreen(onActivateToy: () -> Unit, modifier: Modifier = Modifier) {
+fun MainScreen(modifier: Modifier = Modifier) {
     val beat by MetronomeEngine.state.collectAsState()
     val frame by MetronomeEngine.frame.collectAsState()
     val compactLandscape by MetronomeEngine.compactLandscape.collectAsState()
@@ -157,7 +157,7 @@ fun MainScreen(onActivateToy: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     if (showSettings) {
-        SettingsSheet(onDismiss = { showSettings = false }, onActivateToy = onActivateToy)
+        SettingsSheet(onDismiss = { showSettings = false })
     }
 
     if (showHelp) {

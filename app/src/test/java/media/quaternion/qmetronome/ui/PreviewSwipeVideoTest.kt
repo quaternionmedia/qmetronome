@@ -46,7 +46,7 @@ class PreviewSwipeVideoTest {
     fun `record swiping the preview left, then right`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val preview = composeTestRule.onNodeWithTag("matrix_preview")

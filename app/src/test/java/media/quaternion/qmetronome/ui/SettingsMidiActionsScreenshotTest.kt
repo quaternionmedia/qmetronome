@@ -44,7 +44,7 @@ class SettingsMidiActionsScreenshotTest {
     @Test
     fun `enabling MIDI Actions and picking Note for a beat type configures it`() {
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
 
         // See SettingsClockFeelScreenshotTest's own kdoc for why the header is queried unmerged

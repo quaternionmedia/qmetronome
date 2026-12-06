@@ -47,7 +47,7 @@ class TapTempoScreenshotTest {
         MetronomeEngine.setBpm(200f) // clearly different from the ~120 bpm the tapped interval below derives
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
 
         composeTestRule.onScreenshotRoot().captureRoboImage(screenshotPath("tap-tempo"))

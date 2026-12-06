@@ -61,7 +61,7 @@ class SettingsBeatOverridesVideoTest {
         MetronomeEngine.addBarToQueue() // phrase 0 now has 2 bars
         MetronomeEngine.addPhrase() // phrase 1, active - phrase 0's 2 bars are the ones to browse to
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val header = composeTestRule.onNodeWithTag("section_header_Beat_Overrides", useUnmergedTree = true)

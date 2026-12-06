@@ -44,7 +44,7 @@ class PhraseQueueScreenshotTest {
 
     @Test
     fun `the phrase strip is invisible with one phrase, add phrases, tap to jump, long-press to remove`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
 
         // Invisible until invoked - none of the phrase-management strip exists with a single phrase.
         composeTestRule.onNodeWithTag("phrase_reset_button").assertDoesNotExist()
@@ -77,7 +77,7 @@ class PhraseQueueScreenshotTest {
 
     @Test
     fun `tapping the phrase mode icon cycles Loop, Once, Manual`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
         composeTestRule.onNodeWithTag("phrase_add_entry_button").performClick()
         composeTestRule.waitForIdle()
         assertEquals(MetronomeEngine.QueueMode.LOOP, MetronomeEngine.phraseQueueMode.value)
@@ -100,7 +100,7 @@ class PhraseQueueScreenshotTest {
 
     @Test
     fun `reset and remove buttons only appear while HOLD is active`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
         composeTestRule.onNodeWithTag("phrase_add_entry_button").performClick()
         composeTestRule.waitForIdle()
 

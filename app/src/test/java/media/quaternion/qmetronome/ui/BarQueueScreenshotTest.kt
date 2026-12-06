@@ -43,7 +43,7 @@ class BarQueueScreenshotTest {
 
     @Test
     fun `add bars to the queue, tap to jump, long-press to remove`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
 
         val addButton = composeTestRule.onNodeWithTag("queue_add_button")
         addButton.performClick()
@@ -67,7 +67,7 @@ class BarQueueScreenshotTest {
 
     @Test
     fun `tapping the queue mode icon cycles Loop, Once, Manual`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
         assertEquals(MetronomeEngine.QueueMode.LOOP, MetronomeEngine.queueMode.value)
 
         composeTestRule.onScreenshotRoot().captureRoboImage(screenshotPath("bar-queue-mode-cycling"))
@@ -88,7 +88,7 @@ class BarQueueScreenshotTest {
 
     @Test
     fun `reset and remove buttons only appear while HOLD is active`() {
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
 
         composeTestRule.onNodeWithTag("queue_reset_button").assertDoesNotExist()
         composeTestRule.onNodeWithTag("queue_remove_button").assertDoesNotExist()

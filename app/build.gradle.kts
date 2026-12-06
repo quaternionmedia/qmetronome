@@ -38,8 +38,9 @@ fun gitCommitCount(): Int = runCatching {
 }.getOrNull() ?: 1
 
 /** `-PwithoutGlyphSdk` builds the app without Nothing's Glyph Matrix SDK: no SDK binary, no
- * Glyph Toy service, and none of the manifest entries that name the SDK. Everything the SDK
- * needs lives under `src/glyph/`, which only a build with the SDK compiles and merges. */
+ * Glyph Toy service, and none of the manifest entries, resources or keep rules that name the
+ * SDK. All of that lives under `src/glyph/`, which only a build with the SDK compiles and
+ * merges; `src/noglyph/` holds the one object the rest of the app asks instead. */
 val withGlyphSdk = !project.hasProperty("withoutGlyphSdk")
 
 android {
@@ -66,8 +67,6 @@ android {
         versionName = project.findProperty("versionName")?.toString() ?: gitVersionName()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        buildConfigField("boolean", "GLYPH_SDK", withGlyphSdk.toString())
     }
 
     signingConfigs {
@@ -86,18 +85,20 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             // Custom keep rules live in src/main/keepRules/*.keep (AGP auto-discovers and merges
-            // these regardless of proguardFiles()) - that's where the Glyph SDK and Glance
-            // ActionCallback/GlanceAppWidget rules already are, so there's no separate
-            // proguard-rules.pro to maintain in parallel.
+            // these regardless of proguardFiles()); the Glyph SDK's rule is in src/glyph/
+            // with the rest of what a build without the SDK leaves out.
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (withGlyphSdk) proguardFiles("src/glyph/rules.keep")
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
     }
-    if (withGlyphSdk) {
-        sourceSets {
-            getByName("main").kotlin.srcDir("src/glyph/java")
+    sourceSets {
+        // One of the two directories gives the rest of the app its GlyphToy object.
+        getByName("main").kotlin.srcDir(if (withGlyphSdk) "src/glyph/java" else "src/noglyph/java")
+        if (withGlyphSdk) {
+            getByName("main").res.srcDir("src/glyph/res")
             // A build type's manifest is merged over main's, so the same file is given to both.
             getByName("debug").manifest.srcFile("src/glyph/AndroidManifest.xml")
             getByName("release").manifest.srcFile("src/glyph/AndroidManifest.xml")
@@ -109,7 +110,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
     testOptions {
         unitTests {

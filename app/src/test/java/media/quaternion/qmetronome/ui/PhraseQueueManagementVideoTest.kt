@@ -48,7 +48,7 @@ class PhraseQueueManagementVideoTest {
     fun `record inviting the phrase strip, adding phrases, tapping to jump, long-pressing to remove`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val entryButton = composeTestRule.onNodeWithTag("phrase_add_entry_button")

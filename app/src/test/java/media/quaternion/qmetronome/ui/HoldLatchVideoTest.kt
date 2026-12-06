@@ -48,7 +48,7 @@ class HoldLatchVideoTest {
         MetronomeEngine.setBpm(120f)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val holdButton = composeTestRule.onNodeWithTag("hold_button")
