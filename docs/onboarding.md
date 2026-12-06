@@ -32,8 +32,10 @@ Without it you set them up once and then they're there.
 
 ### 1. Install Android Studio
 
-Download [Android Studio](https://developer.android.com/studio) (Ladybug
-2024.2 or newer). Install it. Open it once so it finishes its first-run SDK
+Download [Android Studio](https://developer.android.com/studio), a release
+that supports Android Gradle Plugin 9.2 (the
+[compatibility table](https://developer.android.com/build/releases/gradle-plugin#android_gradle_plugin_and_android_studio_compatibility)
+lists them). Install it. Open it once so it finishes its first-run SDK
 setup — this downloads the Android SDK and sets everything up.
 
 ### 2. Clone the repo
@@ -41,7 +43,7 @@ setup — this downloads the Android SDK and sets everything up.
 In a terminal (any terminal — PowerShell, Terminal.app, your OS shell):
 
 ```sh
-git clone https://github.com/quaternionmedia/qmetronome.git
+git clone --recurse-submodules https://github.com/quaternionmedia/qmetronome.git
 ```
 
 ### 3. Open the project
@@ -179,7 +181,7 @@ $env:ANDROID_HOME = "C:\android-sdk"
 ### 3. Clone and build
 
 ```sh
-git clone https://github.com/quaternionmedia/qmetronome.git
+git clone --recurse-submodules https://github.com/quaternionmedia/qmetronome.git
 cd qmetronome
 ```
 
