@@ -79,7 +79,7 @@ immediately) and the bar queue (see `TimeSignature`, `QueueMode`).
 
 ![The main screen: MetronomeEngine's state as seen on screen](../docs/images/generated/screenshots/bpm-drag-scrub.png)
 
-**Glyph Toy service** (`glyph/GlyphMatrixToyService.kt`, `glyph/MetronomeGlyphService.kt`) —
+**Glyph Toy service** (`GlyphMatrixToyService.kt` and `MetronomeGlyphService.kt` under `app/src/glyph/`) —
 `GlyphMatrixToyService` is reusable Glyph Toy boilerplate (bind lifecycle, device registration,
 Glyph Button message handling); `MetronomeGlyphService` is the concrete toy, starting/stopping the
 engine with toy selection, tapping tempo on Glyph Button touch-down, and cycling visualizers on

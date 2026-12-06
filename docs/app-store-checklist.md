@@ -15,7 +15,7 @@ worth establishing first rather than assuming.
 
 - [x] **Verified by reading the code, not just asserting it**: `MainActivity`,
       `engine/`, `ui/`, `midi/`, and `visualizers/` import nothing from the
-      closed `com.nothing.ketchum.*` SDK - confined entirely to `glyph/` (see
+      closed `com.nothing.ketchum.*` SDK - confined entirely to `app/src/glyph/` (see
       `governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md`, enforced by CI). The app's
       core (tempo engine, on-screen matrix preview, MIDI clock in/out,
       audible click, the home screen widget) works on **any Android 13+
@@ -56,7 +56,10 @@ worth establishing first rather than assuming.
       generate from source). Suggest: main screen mid-beat with a visualizer
       active, the full-screen settings overlay (visualizer picker + MIDI
       clock section), and the home screen widget placed.
-- [ ] **Short description** (≤80 chars) - "Metronome & tempo visualizer for musicians. Extra Glyph Matrix flair on Nothing."
+- **The Play bundle has no Glyph Matrix output.** It is built with
+  `-PwithoutGlyphSdk` (see "The closed Glyph Matrix SDK and redistribution"
+  below), so the listing does not mention the Glyph Matrix or Nothing phones.
+- [ ] **Short description** (≤80 chars) - "Metronome & tempo visualizer for musicians, with MIDI clock sync."
 - [ ] **Full description** (≤4000 chars) -
       "qMetronome is a precision metronome and tempo visualizer for performing and
       practicing musicians, built for any Android 13+ phone.
@@ -69,10 +72,6 @@ worth establishing first rather than assuming.
       - Precision Timing: Drift-corrected engine for rock-solid performance.
       - Home Screen Widget: Toggle play/stop directly from your launcher.
       - Minimalist Design: Pure monochrome aesthetic.
-
-      On a Nothing Phone (3) or Phone (4a) Pro, qMetronome also drives the physical Glyph
-      Matrix with custom beat-synced animations - a bonus display layered on top of
-      everything above, not a requirement to use the app.
 
       qMetronome is open source and collects zero user data."
 - [ ] **App category** - "Music & Audio" fits better than "Tools" given the
@@ -145,6 +144,14 @@ worth establishing first rather than assuming.
       the SDK is within the grant, and a paid or monetised release needs
       Nothing's written permission first - the agreement gives the address
       to ask at.
+- [x] **The bundle for Google Play holds none of the SDK.** `release.yml`
+      builds it with `-PwithoutGlyphSdk`: no SDK classes, no Glyph Toy
+      service, no `com.nothing.*` manifest entry, and no "Activate as Glyph
+      Toy" button. `scripts/check_no_glyph_sdk.py` reads every entry of the
+      bundle and fails the run if one names the SDK. The APK attached to the
+      GitHub Release is the build with the SDK.
+- [ ] **Nothing's written answer.** [`glyph-sdk-permission-request.md`](glyph-sdk-permission-request.md)
+      is the request. A Play bundle with the SDK waits on it.
 - [x] **`NothingKey`**: Ships with the SDK's development placeholder (`"test"`);
       no production key is needed or planned.
 

@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import media.quaternion.qmetronome.BuildConfig
 import media.quaternion.qmetronome.engine.BeatPhase
 import media.quaternion.qmetronome.engine.ClickSound
 import media.quaternion.qmetronome.engine.ClickSpec
@@ -594,9 +595,11 @@ fun SettingsSheet(onDismiss: () -> Unit, onActivateToy: () -> Unit) {
 
             HorizontalDivider()
 
-            Spacer(Modifier.height(16.dp))
-            Button(onClick = onActivateToy, modifier = Modifier.fillMaxWidth()) {
-                Text("Activate as Glyph Toy")
+            if (BuildConfig.GLYPH_SDK) {
+                Spacer(Modifier.height(16.dp))
+                Button(onClick = onActivateToy, modifier = Modifier.fillMaxWidth()) {
+                    Text("Activate as Glyph Toy")
+                }
             }
             Spacer(Modifier.height(24.dp))
             AppVersionFooter()

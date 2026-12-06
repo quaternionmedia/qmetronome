@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into the app's manifest by app/build.gradle.kts unless the build is given
+     -PwithoutGlyphSdk. Everything that names Nothing's Glyph Matrix SDK is declared here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Required to access the Glyph Matrix on supported Nothing devices -->
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
+
+    <application>
+
+        <meta-data
+            android:name="NothingKey"
+            android:value="test" />
+
+        <!-- Glyph Toy: tempo/beat visualizer -->
+        <service
+            android:name=".glyph.MetronomeGlyphService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="com.nothing.glyph.TOY" />
+            </intent-filter>
+
+            <meta-data
+                android:name="com.nothing.glyph.toy.name"
+                android:resource="@string/toy_name" />
+            <meta-data
+                android:name="com.nothing.glyph.toy.image"
+                android:resource="@drawable/toy_preview" />
+            <meta-data
+                android:name="com.nothing.glyph.toy.summary"
+                android:resource="@string/toy_summary" />
+            <meta-data
+                android:name="com.nothing.glyph.toy.longpress"
+                android:value="1" />
+        </service>
+
+    </application>
+
+</manifest>

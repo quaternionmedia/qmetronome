@@ -48,6 +48,15 @@ class PlayPolicyManifestTest {
     }
 
     @Test
+    fun `the main manifest names nothing of the Glyph Matrix SDK`() {
+        // src/glyph/AndroidManifest.xml holds those entries, so a build without the SDK has none.
+        val text = File("src/main/AndroidManifest.xml").readText()
+        assertTrue("the manifest is empty; this test reads the wrong file", text.contains("<application"))
+        assertFalse(text.contains("com.nothing"))
+        assertFalse(text.contains("NothingKey"))
+    }
+
+    @Test
     fun `the battery-optimization exemption is never requested directly`() {
         val permissions = elements("uses-permission").map { it.getAttributeNS(androidNs, "name") }
         assertTrue("no permissions found; this test reads the wrong file", permissions.isNotEmpty())

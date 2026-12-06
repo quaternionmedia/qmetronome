@@ -27,7 +27,9 @@ automatically on first run — you don't install Gradle separately.
 The Glyph Matrix SDK (`app/libs/glyph-matrix-sdk-2.0.aar`) is not in the
 repo. The first build downloads it from Nothing's Developer Kit at a pinned
 commit and checks its SHA-256 (see `app/build.gradle.kts`) — no account is
-required, and later builds need no network for it.
+required, and later builds need no network for it. A build given
+`-PwithoutGlyphSdk` leaves the SDK, the Glyph Toy service and their manifest
+entries out, and fetches nothing; the bundle for Google Play is built that way.
 
 **Windows note:** on Windows, use `gradlew.bat` instead of `./gradlew`
 everywhere in this doc. `./gradlew` requires Git Bash; `gradlew.bat` works
@@ -59,10 +61,10 @@ qmetronome/
 │   ├── engine/          # MetronomeEngine singleton, BeatPhase, ClockSource, settings
 │   ├── visualizers/     # GlyphVisualizer implementations + GlyphCanvas
 │   ├── midi/            # MIDI clock in/out, USB connector, virtual device service
-│   ├── glyph/           # Glyph Matrix SDK integration (isolated here — see ADR)
 │   ├── ui/              # Compose UI: MainScreen, SettingsSheet, HelpScreen, MatrixPreview, etc.
 │   ├── tutorial/        # TutorialTopics — shared source of truth for docs/user-guide/ + HelpScreen
 │   └── widget/          # Home screen widget (Jetpack Glance)
+├── app/src/glyph/       # Glyph Matrix SDK integration: the Toy services and their manifest (see ADR)
 ├── app/libs/            # glyph-matrix-sdk-2.0.aar — fetched by the first build, ignored by git
 ├── docs/                # Feature investigations, test plans, release checklists, user-guide/
 ├── governance/qm/       # org constitution submodule; adr/ here holds this project's own ADRs
@@ -192,10 +194,13 @@ shadows don't cover device I/O). Those paths have manual test plans in
 
 ### Glyph SDK isolation
 
-The import boundary check in CI enforces that `com.nothing.ketchum.*` only
-appears under `glyph/`. Keep it that way — see
+The import boundary check in CI enforces that `com.nothing.ketchum.*` is only
+named under `app/src/glyph/`. Keep it that way — see
 [`governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md`](governance/qm/adr/DRAFT-glyph-matrix-sdk-dependency.md)
-for why.
+for why. That directory and its `AndroidManifest.xml` are the whole of what
+`-PwithoutGlyphSdk` leaves out, and `BuildConfig.GLYPH_SDK` tells the rest of
+the app which build it is in. CI builds the Play bundle that way and
+`scripts/check_no_glyph_sdk.py` refuses it if any entry names the SDK.
 
 ### Signing
 
@@ -271,7 +276,7 @@ creates a GitHub Release:
 
 | Tag | Release | Assets |
 |---|---|---|
-| `v0.MINOR.PATCH` | pre-release (alpha) | `app-release.aab` for Google Play's testing tracks and `app-release.apk` signed with the upload key; `app-debug.apk` instead when the repository holds no upload key |
+| `v0.MINOR.PATCH` | pre-release (alpha) | `app-release.aab` for Google Play's testing tracks, built without the Glyph Matrix SDK, and `app-release.apk` with it, both signed with the upload key; `app-debug.apk` instead when the repository holds no upload key |
 | `v1.0.0` and later | release | `app-release.aab` and `app-release.apk`; fails without the upload key |
 
 Install an APK with `adb install app-release.apk`, or open it on the device

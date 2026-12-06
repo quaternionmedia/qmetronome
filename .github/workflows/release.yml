@@ -20,6 +20,9 @@ name: Release
 #   KEY_PASSWORD       key password
 # With them, every tag gets a signed APK and the AAB Play takes. Without them
 # an alpha gets a debug APK and no bundle, and a release fails.
+#
+# The AAB is built with -PwithoutGlyphSdk: it holds none of Nothing's Glyph
+# Matrix SDK and has no Glyph Toy. The APK is the build with the SDK.
 
 on:
   push:
@@ -97,9 +100,9 @@ jobs:
       # ── Glyph SDK isolation (same check as CI) ────────────────────────────
       - name: Glyph SDK import boundary
         run: |
-          offending=$(grep -rl "import com\.nothing\.ketchum" app/src/main/java --include="*.kt" | grep -v "/glyph/" || true)
+          offending=$(grep -rl "com\.nothing\.ketchum" app/src --include="*.kt" | grep -v "^app/src/glyph/" || true)
           if [ -n "$offending" ]; then
-            echo "com.nothing.ketchum must only be imported under .../glyph/ — found it in:"
+            echo "com.nothing.ketchum must only be named under app/src/glyph/ — found it in:"
             echo "$offending"
             exit 1
           fi
@@ -109,10 +112,22 @@ jobs:
         run: ./gradlew testDebugUnitTest --console=plain
 
       # ── Build ─────────────────────────────────────────────────────────────
-      - name: Build signed release APK and AAB
+      - name: Build the signed Play bundle, without the Glyph Matrix SDK
         if: steps.signing.outputs.signed == 'true'
         run: |
-          ./gradlew assembleRelease bundleRelease \
+          ./gradlew bundleRelease -PwithoutGlyphSdk \
+            -PversionCode=${{ steps.version.outputs.code }} \
+            -PversionName=${{ steps.version.outputs.name }} \
+            --console=plain
+
+      - name: Refuse a Play bundle that carries the SDK
+        if: steps.signing.outputs.signed == 'true'
+        run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
+
+      - name: Build the signed release APK, with the Glyph Matrix SDK
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          ./gradlew assembleRelease \
             -PversionCode=${{ steps.version.outputs.code }} \
             -PversionName=${{ steps.version.outputs.name }} \
             --console=plain
@@ -143,7 +158,7 @@ jobs:
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           generate_release_notes: true
           body: |
-            `app-release.aab` is the bundle Google Play takes. `app-release.apk` is the same build signed with the upload key, for installing directly; Play delivers its own copy signed with the app signing key, so the two do not install over each other. A build made without the upload key carries `app-debug.apk` instead.
+            `app-release.aab` is the bundle Google Play takes: it is built without Nothing's Glyph Matrix SDK, so it has no Glyph Toy. `app-release.apk` is the build with the SDK, signed with the upload key, for installing directly; Play delivers its own copy signed with the app signing key, so the two do not install over each other. A build made without the upload key carries `app-debug.apk` instead.
           files: |
             app/build/outputs/bundle/release/app-release.aab
             app/build/outputs/apk/release/app-release.apk
