@@ -199,11 +199,10 @@ for why.
 
 ### Signing
 
-Debug builds don't need a keystore. Release signing (for the GitHub release
-workflow) requires secrets configured in the repo — see
-[`.github/workflows/release.yml`](.github/workflows/release.yml) for the
-required secret names. As a contributor you don't need to set these up;
-CI handles it on tagged releases.
+Debug builds don't need a keystore. Release signing uses the upload key,
+held in four repository secrets that the header of
+[`.github/workflows/release.yml`](.github/workflows/release.yml) names. As a
+contributor you don't need them; CI signs tagged builds.
 
 ---
 
@@ -238,8 +237,8 @@ change you're making.
 ## Cutting a release
 
 [`CHANGELOG.md`](CHANGELOG.md) is generated from this repo's own annotated
-tag history (`scripts/generate-changelog.sh`), and both release workflows
-below regenerate it and attach it as a release asset automatically - but
+tag history (`scripts/generate-changelog.sh`), and the release workflow
+regenerates it and attaches it as a release asset automatically - but
 that's a CI-local copy, not committed back to the repo. If you want the
 tracked `CHANGELOG.md` itself current, run the script and commit it
 (before or after tagging, either works, since it reads *all* existing tags):
@@ -249,42 +248,36 @@ bash scripts/generate-changelog.sh
 git add CHANGELOG.md && git commit -m "Regenerate CHANGELOG.md"
 ```
 
-There are two tag series, each with its own workflow:
-
-### Alpha / developer builds (`v0.x.x`) — no secrets required
-
-Debug builds that anyone can sideload. No signing keys, no Google Play account.
-
-```sh
-git tag v0.0.1 -m "Alpha v0.0.1"
-git push --tags
-```
-
-The `alpha-release.yml` workflow fires, runs tests, builds a debug APK, and
-creates a pre-release GitHub Release with the APK attached. Developers install
-via:
+A version tag is a claim, not a label: it asserts that a person reviewed the
+change set, a person tested it on a real device, and the automated gate
+passed (`governance/qm/records/DRAFT-version-tags-are-claims.md`). Cut it
+annotated, from the default branch, with the four fields `tag-claims.yml`
+reads:
 
 ```sh
-adb install app-debug.apk
+git tag -a v0.3.0 -m "v0.3.0: <one-line summary>
+
+Reviewed-by: <name>
+Manually-tested: <device, Android version, what was exercised>
+Automated-gate: CI on the tagged commit; the unit suite in release.yml
+Not-covered: <what neither the suite nor the manual test reached>"
+git push origin v0.3.0
 ```
 
-Or transfer the APK to the device and open it with "Install unknown apps"
-enabled in Android developer settings.
+[`release.yml`](.github/workflows/release.yml) fires on every `v*` tag. It
+refuses a tag that is not `vMAJOR.MINOR.PATCH` with MINOR and PATCH below 100
+(versionCode is MAJOR×10000 + MINOR×100 + PATCH), runs the unit suite, and
+creates a GitHub Release:
 
-### Production releases (`v1.x.x`) — signing secrets required
+| Tag | Release | Assets |
+|---|---|---|
+| `v0.MINOR.PATCH` | pre-release (alpha) | `app-release.aab` for Google Play's testing tracks and `app-release.apk` signed with the upload key; `app-debug.apk` instead when the repository holds no upload key |
+| `v1.0.0` and later | release | `app-release.aab` and `app-release.apk`; fails without the upload key |
 
-Signed APK + AAB for sideloading and Play Store submission. Requires four
-secrets configured by the repo owner in Settings → Secrets and variables →
-Actions (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`).
-
-```sh
-git tag v1.0.0 -m "Release v1.0.0"
-git push --tags
-```
-
-The `release.yml` workflow fires, runs tests, builds a signed APK + AAB, and
-creates a GitHub Release with both attached. As a contributor you don't need
-the signing secrets; CI handles it on tagged releases.
+Install an APK with `adb install app-release.apk`, or open it on the device
+with "Install unknown apps" enabled. Google Play delivers its own copy signed
+with the app signing key, so a directly installed APK and a Play install do
+not upgrade each other.
 
 ---
 
