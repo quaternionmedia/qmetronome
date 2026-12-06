@@ -47,7 +47,7 @@ class LayoutToggleVideoTest {
     fun `record toggling compact landscape layout`() {
         MetronomeEngine.setCompactLandscape(false)
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val chevron = composeTestRule.onNodeWithTag("section_header_Layout", useUnmergedTree = true)
@@ -70,7 +70,7 @@ class LayoutToggleVideoTest {
     fun `record toggling symbol-only controls`() {
         MetronomeEngine.setSymbolicControlsEnabled(false)
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val chevron = composeTestRule.onNodeWithTag("section_header_Layout", useUnmergedTree = true)
@@ -93,7 +93,7 @@ class LayoutToggleVideoTest {
     fun `record toggling unit symbols`() {
         MetronomeEngine.setUnitSymbolsEnabled(true)
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val chevron = composeTestRule.onNodeWithTag("section_header_Layout", useUnmergedTree = true)

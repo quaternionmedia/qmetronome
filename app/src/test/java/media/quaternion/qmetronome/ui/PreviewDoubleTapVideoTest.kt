@@ -45,7 +45,7 @@ class PreviewDoubleTapVideoTest {
     fun `record double-tapping the preview to start playback`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val preview = composeTestRule.onNodeWithTag("matrix_preview")

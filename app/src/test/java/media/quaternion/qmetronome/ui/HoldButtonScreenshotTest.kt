@@ -53,7 +53,7 @@ class HoldButtonScreenshotTest {
     private fun setContent() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
         composeTestRule.mainClock.autoAdvance = false
     }

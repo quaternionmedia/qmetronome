@@ -42,7 +42,7 @@ class TimeSignatureDragScreenshotTest {
     fun `dragging the beats-per-bar and note-value numbers scrubs them`() {
         MetronomeEngine.setBeatsPerBar(4)
         MetronomeEngine.setUnitNoteValue(4)
-        composeTestRule.setThemedContent { MainScreen(onActivateToy = {}) }
+        composeTestRule.setThemedContent { MainScreen() }
 
         composeTestRule.onScreenshotRoot().captureRoboImage(screenshotPath("time-signature-drag-scrub"))
 

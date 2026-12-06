@@ -46,7 +46,7 @@ class PreviewLongPressSettingsVideoTest {
     fun `record long-pressing the preview to open settings`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val preview = composeTestRule.onNodeWithTag("matrix_preview")

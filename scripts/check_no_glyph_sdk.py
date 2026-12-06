@@ -3,14 +3,14 @@
 
     python scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
 
-Reads every entry of each archive and exits non-zero when one holds an SDK class name, the
-SDK's permission, the Glyph Toy intent action or the SDK's manifest key, in UTF-8 or UTF-16.
+Reads every entry of each archive and exits non-zero when one holds a name in Nothing's
+namespace, as a class or as a string, or the SDK's manifest key, in UTF-8 or UTF-16.
 An archive with no compiled code in it is refused too, as one this check cannot read.
 """
 import sys
 import zipfile
 
-NEEDLES = ("com/nothing/ketchum", "com.nothing.ketchum", "com.nothing.glyph", "NothingKey")
+NEEDLES = ("com/nothing/", "com.nothing.", "NothingKey")
 
 
 def findings(path):

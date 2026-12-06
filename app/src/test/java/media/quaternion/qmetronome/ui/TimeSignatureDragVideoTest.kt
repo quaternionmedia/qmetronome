@@ -48,7 +48,7 @@ class TimeSignatureDragVideoTest {
         MetronomeEngine.setUnitNoteValue(4)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val beatsNumber = composeTestRule.onNodeWithTag("beats_per_bar_number")

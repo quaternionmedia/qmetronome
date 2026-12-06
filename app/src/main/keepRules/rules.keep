@@ -15,11 +15,6 @@
 # (isMinifyEnabled/isShrinkResources in app/build.gradle.kts) — these rules
 # are active and necessary.
 
-# The Glyph Matrix SDK (com.nothing.ketchum.*) is a closed third-party AAR -
-# keep it whole rather than risk obfuscating something the vendor's binary
-# expects to find by name.
--keep class com.nothing.ketchum.** { *; }
-
 # Jetpack Glance dispatches these by class name (ActionCallback via a
 # broadcast receiver, GlanceAppWidget/GlanceAppWidgetReceiver via the
 # manifest), not by a direct constructor call from app code - R8 has no way

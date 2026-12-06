@@ -100,9 +100,9 @@ jobs:
       # â”€â”€ Glyph SDK isolation (same check as CI) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       - name: Glyph SDK import boundary
         run: |
-          offending=$(grep -rl "com\.nothing\.ketchum" app/src --include="*.kt" | grep -v "^app/src/glyph/" || true)
+          offending=$(grep -rlE "com[./]nothing|NothingKey" app/src/main app/src/noglyph || true)
           if [ -n "$offending" ]; then
-            echo "com.nothing.ketchum must only be named under app/src/glyph/ â€” found it in:"
+            echo "Nothing's namespace must only be named under app/src/glyph/ â€” found it in:"
             echo "$offending"
             exit 1
           fi

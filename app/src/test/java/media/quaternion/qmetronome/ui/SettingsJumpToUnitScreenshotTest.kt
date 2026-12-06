@@ -44,7 +44,7 @@ class SettingsJumpToUnitScreenshotTest {
     fun `tapping a unit chip jumps tempo into that unit's own range`() {
         MetronomeEngine.setBpm(120f)
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
 
         composeTestRule.onNodeWithTag("section_header_Tempo_and_Bars").performTouchInput { click(Offset(1f, 1f)) }

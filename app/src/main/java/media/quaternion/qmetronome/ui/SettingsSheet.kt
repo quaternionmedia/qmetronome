@@ -57,7 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import media.quaternion.qmetronome.BuildConfig
+import media.quaternion.qmetronome.glyph.GlyphToy
 import media.quaternion.qmetronome.engine.BeatPhase
 import media.quaternion.qmetronome.engine.ClickSound
 import media.quaternion.qmetronome.engine.ClickSpec
@@ -96,8 +96,9 @@ import kotlin.math.roundToInt
  * on a phone without a wall of always-visible sliders/switches/explanations to scroll past.
  */
 @Composable
-fun SettingsSheet(onDismiss: () -> Unit, onActivateToy: () -> Unit) {
+fun SettingsSheet(onDismiss: () -> Unit) {
     BackHandler(onBack = onDismiss)
+    val context = LocalContext.current
 
     val beat by MetronomeEngine.state.collectAsState()
     val visualizer by MetronomeEngine.visualizer.collectAsState()
@@ -595,9 +596,9 @@ fun SettingsSheet(onDismiss: () -> Unit, onActivateToy: () -> Unit) {
 
             HorizontalDivider()
 
-            if (BuildConfig.GLYPH_SDK) {
+            if (GlyphToy.AVAILABLE) {
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onActivateToy, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { GlyphToy.openManager(context) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Activate as Glyph Toy")
                 }
             }

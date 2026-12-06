@@ -51,7 +51,7 @@ class MainScreenTriggerButtonScreenshotTest {
     fun `TAP keeps doing tap-tempo when not latched, even with MIDI Actions on`() {
         MidiActionSender.setEnabled(true)
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
 
         composeTestRule.onNodeWithText("TAP").assertExists()
@@ -63,7 +63,7 @@ class MainScreenTriggerButtonScreenshotTest {
         MidiActionSender.setEnabled(true)
         MetronomeEngine.setMidiOverride(0, 0, 0, MidiBeatAction(type = MidiActionType.CC))
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
         // Driven directly rather than through a real long-press/double-tap gesture - see
         // HoldButtonScreenshotTest for why simulating that timing is its own, separate concern;
@@ -90,7 +90,7 @@ class MainScreenTriggerButtonScreenshotTest {
     @Test
     fun `TAP keeps its normal latched commit-and-play behavior when MIDI Actions is off`() {
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
         MetronomeEngine.toggleLatch()
         composeTestRule.waitForIdle()

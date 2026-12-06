@@ -53,7 +53,7 @@ class SettingsClockFeelVideoTest {
         MidiClockSender.setTimingMode(ClockTimingMode.MECHANICAL)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val settingsButton = composeTestRule.onNodeWithContentDescription("Settings")

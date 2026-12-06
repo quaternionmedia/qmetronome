@@ -46,7 +46,7 @@ class PreviewGestureScreenshotTest {
 
     private fun setPreviewContent() {
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
     }
 

@@ -51,7 +51,7 @@ class SettingsBeatOverridesScreenshotTest {
     @Test
     fun `stepping to a beat and picking Note gives it its own override, independent of beat 0`() {
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
 
         // See SettingsClockFeelScreenshotTest's own kdoc for why the header is queried unmerged
@@ -78,7 +78,7 @@ class SettingsBeatOverridesScreenshotTest {
     fun `clearing an override removes it and the clear button disappears`() {
         MetronomeEngine.setMidiOverride(0, 0, 1, MidiBeatAction(type = MidiActionType.NOTE))
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
         composeTestRule.onNodeWithTag("section_header_Beat_Overrides", useUnmergedTree = true).invokeOnClick()
         composeTestRule.waitForIdle()
@@ -97,7 +97,7 @@ class SettingsBeatOverridesScreenshotTest {
     @Test
     fun `an unmarked beat shows as following its resolved type's own default, not blank`() {
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
         composeTestRule.onNodeWithTag("section_header_Beat_Overrides", useUnmergedTree = true).invokeOnClick()
         composeTestRule.waitForIdle()
@@ -110,7 +110,7 @@ class SettingsBeatOverridesScreenshotTest {
     @Test
     fun `with only one phrase and one bar, no dot pickers render - just the beat stepper`() {
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
         composeTestRule.onNodeWithTag("section_header_Beat_Overrides", useUnmergedTree = true).invokeOnClick()
         composeTestRule.waitForIdle()
@@ -125,7 +125,7 @@ class SettingsBeatOverridesScreenshotTest {
         MetronomeEngine.addBarToQueue() // phrase 0 now has 2 bars, bar 1 active
         MetronomeEngine.addPhrase() // phrase 1, active - phrase 0 (2 bars) is now the non-active one
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
         composeTestRule.onNodeWithTag("section_header_Beat_Overrides", useUnmergedTree = true).invokeOnClick()
         composeTestRule.waitForIdle()

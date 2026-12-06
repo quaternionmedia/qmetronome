@@ -56,7 +56,7 @@ class BpmDragScreenshotTest {
         MetronomeEngine.setBpm(120f)
         MetronomeEngine.markBpmHintShown() // suppress the one-time hint for a clean capture
         composeTestRule.setThemedContent {
-            MainScreen(onActivateToy = {})
+            MainScreen()
         }
 
         composeTestRule.onScreenshotRoot().captureRoboImage(screenshotPath("bpm-drag-scrub"))

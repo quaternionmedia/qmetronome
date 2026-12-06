@@ -50,7 +50,7 @@ class MainScreenTriggerButtonVideoTest {
         MetronomeEngine.setBeatsPerBar(4)
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val holdButton = composeTestRule.onNodeWithTag("hold_button")

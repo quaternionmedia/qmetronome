@@ -45,7 +45,7 @@ class SettingsPhraseActionsScreenshotTest {
     fun `picking a phrase dot and choosing CC gives that phrase its own action`() {
         MetronomeEngine.addPhrase() // phrase 1
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
 
         // See SettingsClockFeelScreenshotTest's own kdoc for why the header is queried unmerged
@@ -73,7 +73,7 @@ class SettingsPhraseActionsScreenshotTest {
     @Test
     fun `with only the single default phrase, no dot picker renders - just the label`() {
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
         composeTestRule.onNodeWithTag("section_header_Phrase_Actions", useUnmergedTree = true).invokeOnClick()
         composeTestRule.waitForIdle()

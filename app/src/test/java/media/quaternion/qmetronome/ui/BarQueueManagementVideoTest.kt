@@ -48,7 +48,7 @@ class BarQueueManagementVideoTest {
     fun `record adding bars, tapping to jump, long-pressing to remove`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val addButton = composeTestRule.onNodeWithTag("queue_add_button")

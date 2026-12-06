@@ -46,7 +46,7 @@ class BarQueueModeCyclingVideoTest {
     fun `record tapping the queue mode icon through Loop, Once, Manual`() {
         MetronomeEngine.markBpmHintShown()
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { MainScreen(onActivateToy = {}) }
+            TouchIndicatorOverlay { MainScreen() }
         }
 
         val modeButton = composeTestRule.onNodeWithTag("queue_mode_button")

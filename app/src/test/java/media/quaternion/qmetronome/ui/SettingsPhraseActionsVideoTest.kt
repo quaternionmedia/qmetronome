@@ -51,7 +51,7 @@ class SettingsPhraseActionsVideoTest {
     fun `record opening Phrase Actions, picking a phrase via its dot, then assigning it an action`() {
         MetronomeEngine.addPhrase() // phrase 1
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val header = composeTestRule.onNodeWithTag("section_header_Phrase_Actions", useUnmergedTree = true)

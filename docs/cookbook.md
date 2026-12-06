@@ -269,7 +269,12 @@ app/src/main/java/.../
     MetronomeWidgetReceiver.kt ← GlanceAppWidgetReceiver - the manifest-registered entry point
 app/src/glyph/               ← left out of a build given -PwithoutGlyphSdk
   AndroidManifest.xml        ← the Glyph Toy service, the SDK's permission and key
+  rules.keep                 ← the SDK's keep rule
+  res/values/strings.xml     ← the Toy's name and summary
   java/.../glyph/
+    GlyphToy.kt              ← what the rest of the app asks of the Toy
     GlyphMatrixToyService.kt ← Glyph SDK lifecycle (isolated here)
     MetronomeGlyphService.kt ← Glyph Button → engine wiring
+app/src/noglyph/java/.../glyph/
+    GlyphToy.kt              ← the same object for a build without the SDK
 ```

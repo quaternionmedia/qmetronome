@@ -48,7 +48,7 @@ class SettingsJumpToUnitVideoTest {
     fun `record expanding Tempo and Bars, then tapping unit chips`() {
         MetronomeEngine.setBpm(120f)
         composeTestRule.setThemedContent {
-            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}, onActivateToy = {}) }
+            TouchIndicatorOverlay { SettingsSheet(onDismiss = {}) }
         }
 
         val header = composeTestRule.onNodeWithTag("section_header_Tempo_and_Bars")

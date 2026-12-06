@@ -44,7 +44,7 @@ class SettingsClockFeelScreenshotTest {
     fun `tapping Mechanical or Organic chooses the outgoing clock's timing mode`() {
         MidiClockSender.setTimingMode(ClockTimingMode.MECHANICAL)
         composeTestRule.setThemedContent {
-            SettingsSheet(onDismiss = {}, onActivateToy = {})
+            SettingsSheet(onDismiss = {})
         }
 
         // .invokeOnClick() (not .performClick()) throughout - see its kdoc in
