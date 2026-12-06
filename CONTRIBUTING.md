@@ -19,7 +19,7 @@ hardware.
 | JDK | 21 | Android Studio bundles one; Temurin 21 for CLI-only setups |
 | Android SDK | platform 35, build-tools 35.x | Android Studio manages this automatically |
 | Git | any modern version | |
-| Android Studio *(optional)* | Ladybug 2024.2+ | For Compose previews and the layout editor; not required to build |
+| Android Studio *(optional)* | a release supporting Android Gradle Plugin 9.2 | For Compose previews and the layout editor; not required to build |
 
 The Gradle wrapper (`gradlew` / `gradlew.bat`) downloads Gradle 9.4.1
 automatically on first run — you don't install Gradle separately.

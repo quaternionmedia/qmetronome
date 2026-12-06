@@ -69,8 +69,7 @@ codebase alone:
   Crucially, `getMinBufferSize()` takes no performance-mode parameter at all - it has no way to
   know a caller wants the low-latency path, and reports a size sized for the *ordinary* mixer.
 
-That last point turned out to be the actual, concrete bug - see Benchmark 1's third hypothesis
-below.
+That last point is the cause Benchmark 1's third hypothesis, below, identifies.
 
 ## Two things this measures, not one
 

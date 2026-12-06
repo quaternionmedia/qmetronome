@@ -25,9 +25,8 @@ constitution repo).
 
 ## Contents
 
-Each of these used to be a section of this file - now its own page, so it reads as one topic (and,
-where relevant, one screenshot/gif) at a time. Full index, with one-line descriptions, in
-[`readme/README.md`](readme/README.md).
+One page per topic, each with its screenshot or GIF where one helps. Full index, with one-line
+descriptions, in [`readme/README.md`](readme/README.md).
 
 - [Requirements](readme/requirements.md)
 - [Using qMetronome](readme/using-qmetronome/README.md) - the narrative walkthrough: tempo, bar
