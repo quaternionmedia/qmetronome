@@ -1,12 +1,9 @@
 # App store publication checklist: Google Play + Nothing
 
-What's needed to actually publish qMetronome, as distinct from
-[`publication_checklist.md`](publication_checklist.md) (repo/code
-readiness - signing keys, listing assets, and platform-specific review
-requirements live here instead). Structured the same way: checked items are
-verified true today, unchecked items are real open work, and anything I
-don't have confident first-hand knowledge of is flagged as such rather than
-guessed at.
+What publishing qMetronome needs: signing, listing assets and each platform's
+review requirements. [`publication_checklist.md`](publication_checklist.md)
+is the repository's side. A checked item is true of the repository as it
+stands; an unchecked one is open work.
 
 ## Is this a Nothing-only app, or a general Android app?
 
@@ -108,12 +105,14 @@ worth establishing first rather than assuming.
 
 - [x] **The merged release manifest's permissions**
       (`app/build/intermediates/merged_manifest/release/`):
-      `com.nothing.ketchum.permission.ENABLE`, `FOREGROUND_SERVICE`,
+      `FOREGROUND_SERVICE`,
       `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` (requested at
       runtime only when Settings → Playback's "Persistent playback" is turned
       on, never required), and `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and
       `RECEIVE_BOOT_COMPLETED` from WorkManager, a Glance dependency, plus the
-      generated `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The app requests
+      generated `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. A build with the
+      Glyph Matrix SDK adds `com.nothing.ketchum.permission.ENABLE`; the
+      bundle for Google Play has none of it. The app requests
       no battery-optimization exemption: Play allows the direct request only
       for the use cases Android's Doze guidance lists, and a metronome is not
       one. `PlayPolicyManifestTest` refuses that permission.
@@ -157,52 +156,38 @@ worth establishing first rather than assuming.
 
 ## Nothing's distribution channel
 
-I want to be explicit here about the boundary between what's verified from
-this codebase and what would just be me guessing at a process I don't have
-confident knowledge of.
+There is no separate store submission for Nothing.
 
-**What's confirmed and already done:**
+- Nothing phones take apps from Google Play.
+- A Glyph Toy is not a marketplace entry. An installed app that declares the
+  `com.nothing.glyph.TOY` intent filter appears in the phone's Glyph Toys
+  picker; `app/src/glyph/AndroidManifest.xml` declares it, and
+  `GlyphToy.openManager()` opens that picker.
+- No production `NothingKey` is needed: the SDK's development placeholder,
+  `"test"`, is what ships.
+- [ ] **The Toy's preview image** (`drawable/toy_preview.xml`) is not checked
+      against the Developer Kit's spec images (`23112_spec.svg`,
+      `25111_spec.svg`) for the dimensions and format a toy's picker entry
+      takes.
+- Not established: whether Nothing runs a showcase or review for toys. It
+  would be a visibility step, not a requirement.
 
-- Nothing phones run Android with Google Play as the primary app store -
-  nothing in this project or the Developer Kit suggests a separate "Nothing
-  App Store" for general app distribution.
-- "Glyph Toy" isn't a separate marketplace submission. It's the
-  `com.nothing.glyph.TOY` intent-filter (already declared in
-  `AndroidManifest.xml`) that makes an *installed* app appear in the
-  on-device Glyph Toys picker - confirmed by `MainActivity`'s own deep link
-  to `com.nothing.thirdparty.matrix.toys.manager.ToysManagerActivity`, a
-  system activity, not a store. Once qMetronome is on Play and a user
-  installs it on a supported Nothing phone, it already qualifies for that
-  picker with no further submission step - this part is done in code today.
-- The Glyph Toy preview image (`drawable/toy_preview.xml`) has been replaced
-  with generated pixel art matching the app's own static-logo pose (see
-  README's Setup notes) - no longer the bare placeholder it was. It has
-  **not** been checked against the Developer Kit's own spec images
-  (`23112_spec.svg` / `25111_spec.svg`) for exact dimension/format
-  conventions Nothing expects for a submitted toy, which is worth doing
-  before this is genuinely ready, since it's what users see in the picker.
+## Play Console, in order
 
-**What I don't have verified knowledge of, and would be guessing at if I
-wrote specific steps:**
-
-- Whether Nothing runs any kind of curated showcase, featured-toys list, or
-  community review process beyond the technical registration above. I
-  genuinely don't know one way or the other with confidence - if it exists,
-  it would be an optional visibility step, not a publication requirement,
-  since the technical path to "this app works as a Glyph Toy" is already
-  complete.
-
-**Bottom line for Nothing**: there's no separate store submission to do, and no
-production `NothingKey` is needed — the app ships with the SDK's development
-placeholder (`"test"`) intentionally.
-
-## Suggested order of operations
-
-1. Generate/secure a release signing setup (human-managed secret - start
-   this early, it's the slowest-moving piece).
-2. Finish the listing assets (icon export, feature graphic, screenshots,
-   descriptions).
-3. Fill out Play Console's Data safety / content rating / ads forms using
-   this doc's drafted answers.
-4. Push `PRIVACY.md`, build a signed release AAB, submit to a closed/internal
-   testing track first rather than production - this is explicitly a beta.
+1. **Developer account.** An organisation account needs a D-U-N-S number; a
+   personal account needs a closed test with at least 12 testers for 14 days
+   before production access. Verification takes days.
+2. **Create the app**: name `qMetronome`, default language English (United
+   States), an app, free.
+3. **Upload key.** `scripts/generate-release-key.bat` makes it; the four
+   secrets `release.yml`'s header names go in the repository. In Setup → App
+   integrity, Play App Signing holds the app signing key; the upload key
+   signs the bundle.
+4. **App content**: the privacy policy URL, Data safety, the foreground
+   service declaration, target audience, content rating and ads, with the
+   answers drafted above.
+5. **Store listing**: the icon, the feature graphic, the screenshots and the
+   descriptions above.
+6. **A testing track first.** Cut a `v0.MINOR.PATCH` tag, take
+   `app-release.aab` from its GitHub Release, and upload it under Testing →
+   Internal testing or Closed testing.

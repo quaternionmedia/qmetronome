@@ -4,7 +4,7 @@ Tracks a concrete, measured accuracy goal for the first beat (and, going forward
 timing generally) - not a vibe, a number, benchmarked against real hardware and revisited as this
 gets re-measured. Companion to [`realtime-audio-roadmap.md`](realtime-audio-roadmap.md) (the
 longer-term architecture direction) and [`publication_checklist.md`](publication_checklist.md)
-(the manual on-device verification log for every round of this work so far).
+(the on-device checks still open).
 
 ## Where "+/- one clock cycle" actually lands
 
