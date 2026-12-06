@@ -201,6 +201,9 @@ for why. That directory and its `AndroidManifest.xml` are the whole of what
 `-PwithoutGlyphSdk` leaves out, and `BuildConfig.GLYPH_SDK` tells the rest of
 the app which build it is in. CI builds the Play bundle that way and
 `scripts/check_no_glyph_sdk.py` refuses it if any entry names the SDK.
+`scripts/check_manifest_classes.py` refuses a build that lacks a class its
+manifest names, which is how a Toy service left out of the build with the SDK
+is caught.
 
 ### Signing
 

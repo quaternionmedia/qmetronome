@@ -48,7 +48,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # ── Version ──────────────────────────────────────────────────────────
+      # â”€â”€ Version â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       - name: Read the version from the tag
         id: version
         run: |
@@ -67,7 +67,7 @@ jobs:
           echo "tag=$TAG"                >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE"  >> "$GITHUB_OUTPUT"
 
-      # ── Signing ──────────────────────────────────────────────────────────
+      # â”€â”€ Signing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       # Writes keystore.properties, which app/build.gradle.kts reads. Secrets
       # reach the script through env, never interpolated into it.
       - name: Write signing credentials
@@ -97,21 +97,21 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      # ── Glyph SDK isolation (same check as CI) ────────────────────────────
+      # â”€â”€ Glyph SDK isolation (same check as CI) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       - name: Glyph SDK import boundary
         run: |
           offending=$(grep -rl "com\.nothing\.ketchum" app/src --include="*.kt" | grep -v "^app/src/glyph/" || true)
           if [ -n "$offending" ]; then
-            echo "com.nothing.ketchum must only be named under app/src/glyph/ — found it in:"
+            echo "com.nothing.ketchum must only be named under app/src/glyph/ â€” found it in:"
             echo "$offending"
             exit 1
           fi
 
-      # ── Tests ────────────────────────────────────────────────────────────
+      # â”€â”€ Tests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --console=plain
 
-      # ── Build ─────────────────────────────────────────────────────────────
+      # â”€â”€ Build â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       - name: Build the signed Play bundle, without the Glyph Matrix SDK
         if: steps.signing.outputs.signed == 'true'
         run: |
@@ -124,6 +124,11 @@ jobs:
         if: steps.signing.outputs.signed == 'true'
         run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
 
+      - name: Every class the manifest names is in the Play bundle
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \n            app/build/outputs/bundle/release/app-release.aab
+
       - name: Build the signed release APK, with the Glyph Matrix SDK
         if: steps.signing.outputs.signed == 'true'
         run: |
@@ -131,6 +136,11 @@ jobs:
             -PversionCode=${{ steps.version.outputs.code }} \
             -PversionName=${{ steps.version.outputs.name }} \
             --console=plain
+
+      - name: Every class the manifest names is in the release APK
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          python3 scripts/check_manifest_classes.py \n            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml \n            app/build/outputs/apk/release/app-release.apk
 
       # Android signs a debug build with a key the runner generates, so two
       # debug APKs from two runs do not install over each other.
@@ -142,13 +152,13 @@ jobs:
             -PversionName=${{ steps.version.outputs.name }} \
             --console=plain
 
-      # ── Changelog ────────────────────────────────────────────────────────
+      # â”€â”€ Changelog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       # Regenerated from tag history, this tag included, and attached as a
       # release asset rather than committed (scripts/generate-changelog.sh).
       - name: Regenerate CHANGELOG.md
         run: bash scripts/generate-changelog.sh
 
-      # ── GitHub Release ────────────────────────────────────────────────────
+      # â”€â”€ GitHub Release â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       # Only the assets this run built exist; the action skips the others.
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

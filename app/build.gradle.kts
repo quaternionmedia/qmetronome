@@ -97,7 +97,7 @@ android {
     }
     if (withGlyphSdk) {
         sourceSets {
-            getByName("main").java.srcDir("src/glyph/java")
+            getByName("main").kotlin.srcDir("src/glyph/java")
             // A build type's manifest is merged over main's, so the same file is given to both.
             getByName("debug").manifest.srcFile("src/glyph/AndroidManifest.xml")
             getByName("release").manifest.srcFile("src/glyph/AndroidManifest.xml")
