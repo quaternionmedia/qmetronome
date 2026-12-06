@@ -38,6 +38,13 @@ jobs:
       - name: Build and test
         run: ./gradlew assembleDebug testDebugUnitTest --console=plain
 
+      # Android starts an activity, service or receiver by the name the manifest
+      # gives. A class the manifest names and the build left out fails only on
+      # a device, when the system asks for it.
+      - name: Every class the manifest names is in the debug APK
+        run: |
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk
+
       # The bundle Google Play takes: built without the SDK, then read entry by entry.
       - name: Build the Play bundle without the Glyph Matrix SDK
         run: ./gradlew bundleRelease -PwithoutGlyphSdk --console=plain
@@ -50,6 +57,10 @@ jobs:
         run: |
           grep -xF "androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()" app/build/outputs/mapping/release/seeds.txt
           grep -xF "androidx.work.OverwritingInputMerger: OverwritingInputMerger()" app/build/outputs/mapping/release/seeds.txt
+
+      - name: Every class the manifest names is in the Play bundle
+        run: |
+          python3 scripts/check_manifest_classes.py app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml app/build/outputs/bundle/release/app-release.aab
 
       - name: Refuse a Play bundle that carries the SDK
         run: python3 scripts/check_no_glyph_sdk.py app/build/outputs/bundle/release/app-release.aab
