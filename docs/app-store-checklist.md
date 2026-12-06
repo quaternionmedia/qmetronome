@@ -147,7 +147,7 @@ worth establishing first rather than assuming.
 - [x] **The bundle for Google Play holds none of the SDK.** `release.yml`
       builds it with `-PwithoutGlyphSdk`: no SDK classes, no Glyph Toy
       service, no `com.nothing.*` manifest entry, and no "Activate as Glyph
-      Toy" button. `scripts/check_no_glyph_sdk.py` reads every entry of the
+      Toy" button. `scripts/check_build.py` reads every entry of the
       bundle and fails the run if one names the SDK. The APK attached to the
       GitHub Release is the build with the SDK.
 - [ ] **Nothing's written answer.** [`glyph-sdk-permission-request.md`](glyph-sdk-permission-request.md)
