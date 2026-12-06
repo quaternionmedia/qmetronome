@@ -11,12 +11,12 @@ SPDX-PackageDownloadLocation = "https://github.com/quaternionmedia/qmetronome"
 # --- The app: source, resources, build scripts, tooling ---------------------
 # The additional permission lets the app be combined with Nothing Technology
 # Limited's Glyph Matrix SDK, which the build fetches and this repository does
-# not hold. Its text is LICENSES/GPL-3.0-linking-exception.txt.
+# not hold. Its text is LICENSES/LicenseRef-Glyph-SDK-linking-exception.txt.
 [[annotations]]
 path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Copyright (c) 2026 Quaternion Media"
-SPDX-License-Identifier = "GPL-3.0-or-later WITH GPL-3.0-linking-exception"
+SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-Glyph-SDK-linking-exception"
 
 # --- Prose and its pictures --------------------------------------------------
 [[annotations]]
