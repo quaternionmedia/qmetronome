@@ -17,7 +17,7 @@ hardware.
 | Tool | Required version | Notes |
 |---|---|---|
 | JDK | 21 | Android Studio bundles one; Temurin 21 for CLI-only setups |
-| Android SDK | platform 35, build-tools 35.x | Android Studio manages this automatically |
+| Android SDK | platform 36, build-tools 36.x | Android Studio manages this automatically |
 | Git | any modern version | |
 | Android Studio *(optional)* | Ladybug 2024.2+ | For Compose previews and the layout editor; not required to build |
 

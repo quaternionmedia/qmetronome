@@ -83,11 +83,10 @@ worth establishing first rather than assuming.
       requests in app code, no analytics/ads SDKs, `SharedPreferences` only
       and never transmitted (see `PRIVACY.md` for the full reasoning). Still
       has to be filled out as a form in console, not just asserted in a doc.
-      The persistent-playback feature's new permissions (`POST_NOTIFICATIONS`,
-      the battery-optimization exemption, the foreground service itself)
-      don't change this answer - none of them collect, transmit, or share
-      data; see `PRIVACY.md`'s Permissions section for what each is actually
-      for.
+      The persistent-playback feature's permissions (`POST_NOTIFICATIONS` and
+      the foreground service itself) don't change this answer - neither
+      collects, transmits, or shares data; see `PRIVACY.md`'s Permissions
+      section for what each is for.
 - [ ] **Ads/target-audience declarations** - no ads, not designed for
       children.
 
@@ -108,26 +107,31 @@ worth establishing first rather than assuming.
 
 ### Permissions & API level
 
-- [x] Reviewed the actual merged manifest (not just the source one) via a
-      built debug APK's intermediate output - the full permission set is
-      `com.nothing.ketchum.permission.ENABLE`, `WAKE_LOCK`,
-      `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`
-      (the last four transitive via WorkManager, a Glance dependency), plus
-      an auto-generated unexported-receiver signature permission - **as of
-      the persistent-playback feature, this list is stale**: the app now
-      *directly* declares `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`,
-      `POST_NOTIFICATIONS` (Play-dangerous-protection-level, opt-in via
-      Settings → Playback, never required), and
-      `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Needs a fresh merged-manifest
-      pass before Play submission.
-- [x] **Verified `targetSdk` 35 meets Play's current requirements**.
-- [ ] **Foreground service declaration** - the app now genuinely calls
-      `startForeground()` (`engine/PersistentPlaybackService`, only while
-      Settings → Playback's "Persistent playback" is on and the metronome is
-      playing), declared `foregroundServiceType="specialUse"` with a
-      `PROPERTY_SPECIAL_USE_FOREGROUND_SERVICE_TYPE` justification string.
-      Play Console review of that justification is a real gate for this one,
-      not a maybe - check the pre-launch report rather than assuming it's fine.
+- [x] **The merged release manifest's permissions**
+      (`app/build/intermediates/merged_manifest/release/`):
+      `com.nothing.ketchum.permission.ENABLE`, `FOREGROUND_SERVICE`,
+      `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` (requested at
+      runtime only when Settings → Playback's "Persistent playback" is turned
+      on, never required), and `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and
+      `RECEIVE_BOOT_COMPLETED` from WorkManager, a Glance dependency, plus the
+      generated `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The app requests
+      no battery-optimization exemption: Play allows the direct request only
+      for the use cases Android's Doze guidance lists, and a metronome is not
+      one. `PlayPolicyManifestTest` refuses that permission.
+- [x] **`targetSdk` 36.** Play requires API 36 for new apps and app updates
+      from 2026-08-31 (Play Console Help, "Target API level requirements").
+- [ ] **Foreground service declaration.** `engine/PersistentPlaybackService`
+      calls `startForeground()` only while "Persistent playback" is on and the
+      metronome is playing. It is declared
+      `foregroundServiceType="specialUse"`, with its subtype in
+      `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE`, the property name Play's
+      review reads (`PlayPolicyManifestTest` checks it). Play Console's App
+      content page asks, for each type: what the feature does, the impact if
+      it is deferred or interrupted, a link to a video showing the steps that
+      start it, and a use case. Every type is reviewed.
+- [x] **The privacy policy is linked inside the app**, as Play's User Data
+      policy requires of every app: "Privacy policy" at the bottom of
+      Settings opens `PRIVACY.md` at the URL the store listing gives.
 
 ### The closed Glyph Matrix SDK and redistribution
 
