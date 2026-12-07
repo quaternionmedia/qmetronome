@@ -162,6 +162,16 @@ object TutorialTopics {
             hasVideo = true,
         ),
         TutorialTopic(
+            id = "persistent-playback",
+            title = "Keep playing in the background",
+            description = "In Settings, turn on Playback to keep the metronome running with the " +
+                "screen locked or another app in front. A quiet notification shows while it " +
+                "runs, and declining the notification prompt still leaves it working. On a " +
+                "phone that pauses background apps aggressively, the button opens Android's " +
+                "battery-optimization list, where qMetronome can be exempted.",
+            category = TutorialCategory.SETTINGS,
+        ),
+        TutorialTopic(
             id = "settings-clock-feel",
             title = "Mechanical vs Organic outgoing clock",
             description = "Mechanical actively corrects the outgoing MIDI clock for the truest, " +

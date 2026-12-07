@@ -32,6 +32,7 @@ Every gesture qMetronome has, one topic at a time - a screenshot of the real app
 ## Settings & Layout
 
 - [Jump straight to BPM/BPH/BPS](settings-jump-to-unit.md) - In Settings, tap a unit chip to jump the live tempo straight into that range - a quick shortcut instead of dragging or typing an exact value.
+- [Keep playing in the background](persistent-playback.md) - In Settings, turn on Playback to keep the metronome running with the screen locked or another app in front. A quiet notification shows while it runs, and declining the notification prompt still leaves it working. On a phone that pauses background apps aggressively, the button opens Android's battery-optimization list, where qMetronome can be exempted.
 - [Compact landscape layout](compact-landscape-layout.md) - In Settings -> Layout, enable Compact landscape layout so rotating the phone puts the preview and controls side-by-side instead of overflowing.
 - [Symbol-only controls](symbol-only-controls.md) - In Settings -> Layout, enable Symbol-only controls to drop text labels from the main screen's tempo/transport controls in favor of icons and dots.
 - [Unit symbols](unit-symbols.md) - In Settings -> Layout, Unit symbols (on by default) shows a small mark next to BPM, beat type, bar, and phrase controls, naming what each one is at a glance. Turn off for a cleaner, symbol-free look.
