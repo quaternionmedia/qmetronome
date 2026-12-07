@@ -1,19 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   What Android's own backup copies to the user's Google account, and what a
+   device-to-device transfer carries: the two settings files, and nothing else.
+   A section with an <include> takes only what it includes, so the home screen
+   widget's per-device state and anything added later stay on the device until
+   named here. BackupRulesTest holds the two lists to the files the app writes.
+   PRIVACY.md says the same to the user.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="sharedpref" path="metronome_settings.xml" />
+        <include domain="sharedpref" path="starred_midi_devices.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="sharedpref" path="metronome_settings.xml" />
+        <include domain="sharedpref" path="starred_midi_devices.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

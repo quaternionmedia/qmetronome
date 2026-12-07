@@ -77,7 +77,11 @@ worth establishing first rather than assuming.
       anything other than "Everyone"; still has to be filled out in console.
 - [ ] **Data safety form** - draft answer is "No data collected": no network
       requests in app code, no analytics/ads SDKs, `SharedPreferences` only
-      and never transmitted (see `PRIVACY.md` for the full reasoning). Still
+      and never transmitted by the app (see `PRIVACY.md` for the full
+      reasoning). Android's own backup copies the two settings files to the
+      user's Google account (`res/xml/data_extraction_rules.xml`) and the
+      developer receives nothing. Whether the form counts a system backup
+      as collection is read from Play's own guidance when filling it in. Still
       has to be filled out as a form in console, not just asserted in a doc.
       The persistent-playback feature's permissions (`POST_NOTIFICATIONS` and
       the foreground service itself) don't change this answer - neither
