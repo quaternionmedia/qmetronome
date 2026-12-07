@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * Lifecycle/API-safety coverage only - see `docs/realtime-audio-roadmap.md`'s plan notes: a
+ * Lifecycle/API-safety coverage only - see `docs/timing-accuracy-benchmark.md`: a
  * genuinely sample-accurate placement claim can't be verified against Robolectric's `AudioTrack`
  * shadow, which doesn't model real HAL/buffer timing. What *is* worth guarding here is that the
  * engine never throws across its public lifecycle, and that [StreamingClickEngine.scheduleBeat]

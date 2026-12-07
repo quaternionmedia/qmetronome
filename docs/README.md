@@ -33,42 +33,35 @@ the *why* and *how to verify*, not the *what*.
   annotated tag history (`scripts/generate-changelog.sh`); see
   CONTRIBUTING.md's "Cutting a release" section.
 
-## Feature docs (feasibility → implementation → test plan, per feature)
+## Feature docs
 
-Each of these follows the same shape: an investigation written before the
-feature existed, then updated in place as it was actually built and tested.
-Where on-device testing found real bugs, they're logged round-by-round
-rather than smoothed over - the bug and the wrong hypothesis along the way
-are part of the record, not just the eventual fix.
+Each states a feature's design as it stands, what it cannot do and what is
+open.
+[`../perspectives/2026-12-06-how-the-timing-midi-and-widget-designs-were-reached.md`](../perspectives/2026-12-06-how-the-timing-midi-and-widget-designs-were-reached.md)
+tells how each was reached: the test rounds, the measurements and the
+hypotheses that failed.
 
 - **[`external-midi-clock.md`](external-midi-clock.md)** — MIDI Clock sync,
-  both directions, over both virtual (inter-app) and USB transports:
-  following an external clock, and sending our own clock out. Implemented.
-  Pairs with **[`usb-midi-test-plan.md`](usb-midi-test-plan.md)**, the manual
-  checklist for the parts of this that need real hardware to verify.
+  both directions, over virtual (inter-app) and USB transports. Pairs with
+  **[`usb-midi-test-plan.md`](usb-midi-test-plan.md)**, the manual checklist
+  for the parts that need real hardware.
 - **[`home-screen-widget.md`](home-screen-widget.md)** — the BPM + play/stop
-  widget. Implemented, four rounds of on-device debugging logged in full
-  (a silently-dying update collector, then a one-shot-snapshot-vs-reactive-
-  composition bug that took two attempts to correctly diagnose). Ends with
-  its own manual test checklist.
-- **[`realtime-audio-roadmap.md`](realtime-audio-roadmap.md)** — a scoping
-  doc for three related capabilities: independent audio-channel routing per
-  beat type (**not started**), multiple simultaneous beat "threads" - true
-  polyrhythm (**not started**), and per-beat-type MIDI actions (**implemented**
-  - `midi/MidiActionSender`, Settings → MIDI Actions). Written down explicitly
-  so the still-open two-thirds keep being built toward deliberately rather
-  than boxed out by today's singleton-shaped engine. Multi-phrase bar queues
-  (`engine/Phrase.kt`, shipped alongside the MIDI actions work) are a related
-  but distinct thing from the "beat threads" item - sequential song-form
-  sections on one clock, not concurrent polyrhythm - see that file's kdoc.
+  widget, with its manual test checklist.
+- **[`timing-accuracy-benchmark.md`](timing-accuracy-benchmark.md)** — the
+  accuracy targets, the on-device benchmark that reads them and its results.
+- **[`realtime-audio-roadmap.md`](realtime-audio-roadmap.md)** — three
+  capabilities the engine is not built for: audio routing per beat type,
+  several clocks at once (true polyrhythm), and a native audio callback.
+  Multi-phrase bar queues (`engine/Phrase.kt`) are sequential sections on
+  one clock, not the second of these; that file's kdoc says how they relate.
 
 Corresponding decision records: `governance/qm/adr/DRAFT-midi-clock-as-open-
 standard-seam.md`, `governance/qm/adr/DRAFT-home-screen-widget-via-glance.md`,
-`governance/qm/adr/DRAFT-per-beat-type-midi-action-routing.md` (the
-real-time audio roadmap's #3, now implemented), and
-`governance/qm/adr/DRAFT-per-beat-and-phrase-midi-overrides.md` (extends #3
+`governance/qm/adr/DRAFT-per-beat-type-midi-action-routing.md` (per-beat-type
+MIDI actions), and
+`governance/qm/adr/DRAFT-per-beat-and-phrase-midi-overrides.md` (extends them
 to a specific beat/phrase, plus manual triggering via the main screen's TAP
-button). No ADR yet for #1/#2 - nothing to ratify until something's decided.
+button). The roadmap's open items have no record; nothing is decided.
 
 ## Project governance
 
