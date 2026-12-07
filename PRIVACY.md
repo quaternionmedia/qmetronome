@@ -2,9 +2,9 @@
 
 **Last updated: 2026-12-06**
 
-qMetronome does not collect, transmit, or share any personal data, usage
-data, or analytics. There are no accounts, no sign-in, no ads, and no
-third-party SDKs that collect data.
+Quaternion Media collects no data. qMetronome has no accounts, no sign-in,
+no ads, no analytics and no third-party SDK that collects data, and it sends
+nothing to Quaternion Media or to anyone else.
 
 ## What the app stores, and where
 
@@ -19,11 +19,11 @@ settings, Android copies those same settings to your own Google account, and
 carries them to a new phone when you transfer from an old one, so that a
 reinstall or a new device starts with your settings. A starred MIDI device is
 identified by its vendor, product and serial numbers, or its name. That copy
-is made and held by Android and Google under your account; qMetronome's
-developers have no access to it. Android's Settings → System → Backup turns
-it off.
- Long-pressing either of the small brand marks in the app
-opens a GitHub page in your own browser - an explicit, user-initiated link,
+is Android's, held in your Google account under Google's terms; Quaternion
+Media never receives it and cannot read it. Android's Settings → System →
+Backup turns it off.
+
+Long-pressing either of the small brand marks in the app opens a GitHub page in your own browser - an explicit, user-initiated link,
 not a network call the app makes on your behalf.
 
 ## Permissions

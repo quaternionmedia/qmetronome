@@ -48,11 +48,14 @@ worth establishing first rather than assuming.
       the in-app adaptive icon resource.
 - [ ] **Feature graphic, 1024×500** - needs new artwork; nothing in the repo
       is sized for this.
-- [ ] **Phone screenshots** - minimum 2, recommend 4-8. None exist yet
-      (expected - these need a real device/emulator, not something to
-      generate from source). Suggest: main screen mid-beat with a visualizer
-      active, the full-screen settings overlay (visualizer picker + MIDI
-      clock section), and the home screen widget placed.
+- [ ] **Phone screenshots** - minimum 2, recommend 4-8.
+      `docs/images/play-listing/` holds four at 1080×2160, 24-bit without
+      alpha: the main screen playing, a bar queue, Settings and Help.
+      `PlayListingScreenshotTest` captures them on every test run and reads
+      each back against Play's size and format limits; run with
+      `QMETRONOME_RECORD_LISTING=1` it also rewrites the tracked copies. They are rendered
+      from source with no status bar; a capture of the home screen widget
+      placed needs a device.
 - **The Play bundle has no Glyph Matrix output.** It is built with
   `-PwithoutGlyphSdk` (see "The closed Glyph Matrix SDK and redistribution"
   below), so the listing does not mention the Glyph Matrix or Nothing phones.
@@ -75,18 +78,20 @@ worth establishing first rather than assuming.
       metronome/MIDI framing.
 - [ ] **Content rating questionnaire** - nothing in the app suggests
       anything other than "Everyone"; still has to be filled out in console.
-- [ ] **Data safety form** - draft answer is "No data collected": no network
-      requests in app code, no analytics/ads SDKs, `SharedPreferences` only
-      and never transmitted by the app (see `PRIVACY.md` for the full
-      reasoning). Android's own backup copies the two settings files to the
-      user's Google account (`res/xml/data_extraction_rules.xml`) and the
-      developer receives nothing. Whether the form counts a system backup
-      as collection is read from Play's own guidance when filling it in. Still
-      has to be filled out as a form in console, not just asserted in a doc.
-      The persistent-playback feature's permissions (`POST_NOTIFICATIONS` and
-      the foreground service itself) don't change this answer - neither
-      collects, transmits, or shares data; see `PRIVACY.md`'s Permissions
-      section for what each is for.
+- [ ] **Data safety form** - the answer is "No data collected", and it is
+      still a form to fill in in the console. Play's guidance
+      ([Provide information for Google Play's Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469))
+      defines collecting as "transmitting data from your app off a user's
+      device". The app makes no network request and carries no analytics or
+      ads SDK; data only processed on the device is out of scope. Android's
+      own backup copies the two settings files to the user's Google account
+      (`res/xml/data_extraction_rules.xml`). The guidance does not name
+      Android's backup; its nearest case is a user's upload to their own
+      cloud storage account under that provider's terms, with the app never
+      collecting or reading the data, which it says needs no declaration.
+      `POST_NOTIFICATIONS` and the foreground service collect, transmit and
+      share nothing; `PRIVACY.md`'s Permissions section says what each is
+      for.
 - [ ] **Ads/target-audience declarations** - no ads, not designed for
       children.
 
