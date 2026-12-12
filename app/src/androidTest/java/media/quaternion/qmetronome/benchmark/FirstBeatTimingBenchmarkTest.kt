@@ -1,5 +1,6 @@
 package media.quaternion.qmetronome.benchmark
 
+import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,6 +8,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import media.quaternion.qmetronome.engine.DEFAULT_AUDIO_OFFSET_MS
 import media.quaternion.qmetronome.engine.MetronomeEngine
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,16 +48,53 @@ class FirstBeatTimingBenchmarkTest {
 
     private data class Sample(val session: Int, val totalBeats: Long, val errorNanos: Long)
 
+    /** The four settings [runBenchmark] writes, as the device held them before the run. The engine
+     * persists each one, so [tearDown] writes them back: the benchmark runs against the installed
+     * app's own data and leaves it as found. */
+    private data class Settings(
+        val clickEnabled: Boolean,
+        val bpm: Float,
+        val audioOffsetMs: Float,
+        val firstBeatCountInCapMs: Float,
+    )
+
+    private fun readSettings() = Settings(
+        clickEnabled = MetronomeEngine.clickEnabled.value,
+        bpm = MetronomeEngine.state.value.bpm,
+        audioOffsetMs = MetronomeEngine.audioOffsetMs.value,
+        firstBeatCountInCapMs = MetronomeEngine.firstBeatCountInCapMs.value,
+    )
+
+    private lateinit var settingsBefore: Settings
+
     @Before
     fun setUp() {
         MetronomeEngine.attach(InstrumentationRegistry.getInstrumentation().targetContext)
         if (MetronomeEngine.state.value.isPlaying) MetronomeEngine.stop()
+        settingsBefore = readSettings()
     }
 
     @After
     fun tearDown() {
         MetronomeEngine.stop()
         MetronomeEngine.setStreamingMixListenerForTesting(null)
+        MetronomeEngine.setClickEnabled(settingsBefore.clickEnabled)
+        MetronomeEngine.setBpm(settingsBefore.bpm)
+        MetronomeEngine.setAudioOffsetMs(settingsBefore.audioOffsetMs)
+        MetronomeEngine.setFirstBeatCountInCapMs(settingsBefore.firstBeatCountInCapMs)
+        assertEquals(settingsBefore, readSettings())
+        // The engine writes tempo after a short delay and the rest with apply(), which queues the
+        // write, and the process ends with the run. The wait is for the delayed tempo write; the
+        // empty commit() on the same file then writes what is queued before it returns.
+        val prefs = InstrumentationRegistry.getInstrumentation().targetContext
+            .getSharedPreferences(SETTINGS_FILE, Context.MODE_PRIVATE)
+        val deadline = System.nanoTime() + TEMPO_WRITE_WAIT_MS * 1_000_000L
+        while (prefs.getFloat(TEMPO_KEY, Float.NaN) != settingsBefore.bpm && System.nanoTime() < deadline) {
+            Thread.sleep(50)
+        }
+        assertEquals("the restored tempo was not saved", settingsBefore.bpm, prefs.getFloat(TEMPO_KEY, Float.NaN))
+        val written = prefs.edit().commit()
+        assertTrue("the restored settings were not written", written)
     }
 
     @Test
@@ -125,6 +165,10 @@ class FirstBeatTimingBenchmarkTest {
 
     private companion object {
         const val TAG = "FirstBeatBenchmark"
+        /** The file MetronomeSettings keeps and its tempo key, whose own constants are private to it. */
+        const val SETTINGS_FILE = "metronome_settings"
+        const val TEMPO_KEY = "bpm"
+        const val TEMPO_WRITE_WAIT_MS = 5_000L
         const val BPM = 120f
         const val SESSION_COUNT = 4
         const val BEATS_PER_SESSION = 10
