@@ -66,8 +66,8 @@ Benchmark 1's first-beat-against-steady-state comparison measures both.
 | Tier | Target | Basis and state |
 |---|---|---|
 | 0. Physical ceiling | Sample-accurate (~23µs @ 44.1kHz) | The finest resolution a digital audio signal has. A fact, not a target. |
-| 1. Placement precision (steady-state) | Under 1ms from the intended target, once lead-scheduled | What `StreamingClickEngine`'s design reaches for. **Not met**: about 13ms measured. Closing it takes the native callback in [`realtime-audio-roadmap.md`](realtime-audio-roadmap.md). |
-| 2. First-beat excess over steady-state | **≤ 10ms**, stretch **≤ 5ms** | ~10ms is a commonly cited bar for "tight" in live-performance and MIDI contexts; ~5ms approaches published just-noticeable-difference figures for onset asynchrony among trained musicians. Both are standard reference points from the audio-perception literature. **Met**: about 1.5ms measured. |
+| 1. Placement precision (steady-state) | Under 1ms from the intended target, once lead-scheduled | What `StreamingClickEngine`'s design reaches for. **Not met** on either device measured; the results table holds the figures. Closing it takes the native callback in [`realtime-audio-roadmap.md`](realtime-audio-roadmap.md). |
+| 2. First-beat excess over steady-state | **≤ 10ms**, stretch **≤ 5ms** | ~10ms is a commonly cited bar for "tight" in live-performance and MIDI contexts; ~5ms approaches published just-noticeable-difference figures for onset asynchrony among trained musicians. Both are standard reference points from the audio-perception literature. **Met** on both devices measured, with the shipped count-in. |
 | 3. Acoustic ground truth (speaker to ear) | Not measured | Needs a microphone loopback; see the last section. |
 
 ## Benchmark 1: first-beat vs steady-state placement error, on-device
@@ -100,8 +100,12 @@ device's burst size):
 |---|---|---|---|---|---|
 | 2026-07-09 | Nothing A024 (SDK 36) | 100ms (shipped default) | 15.07 / 16.01 (sessions 1-3) | 13.56 / 15.55 | **~1.5ms** (sessions 1-3: 0.72, 2.45, 1.36) |
 | 2026-07-09 | Nothing A024 (SDK 36) | 0ms (count-in disabled) | 34.22 / 35.56 | 13.08 / 15.57 | ~21ms |
+| 2026-12-07 | Google Pixel Fold (SDK 37) | 100ms (shipped default) | 42.32 / 48.77 (sessions 1-3) | 44.18 / 51.50 | **within steady-state** (sessions 1-3: -4.91, -5.26, 4.59) |
+| 2026-12-07 | Google Pixel Fold (SDK 37) | 0ms (count-in disabled) | 91.08 / 92.40 | 41.43 / 42.96 | ~50ms |
 
-A row is added for each device and date measured. The two rows show that the buffer sizing
+A row is added for each device and date measured. Steady-state error is the device's: the
+Pixel Fold's is about three times the Nothing phone's, on a track its mixer reports as
+fast-path. Each device's two rows show that the buffer sizing
 and the count-in are separate: without the count-in, beat 0 has no lead of its own and its
 excess stays outside the target. The retrospective linked at the top holds the rows measured
 at each step before these.
